@@ -172,14 +172,14 @@ Dựa vào schematic, nhóm điền bảng tra chân sau đây. Bảng này dùn
 
 | Chân Arduino | Chân STM32 | Chế độ GPIO | User Label đặt trong .ioc |
 | --- | --- | --- | --- |
-| D3 | [Pxx] | Output Push-Pull | [...] |
-| D4 | [Pxx] | Output Push-Pull | [...] |
-| D5 | [Pxx] | Output Push-Pull | [...] |
-| D6 | [Pxx] | Output Push-Pull | [...] |
-| D7 | [Pxx] | Input | [...] |
-| D8 | [Pxx] | Input | [...] |
-| D9 | [Pxx] | Input | [...] |
-| D10 | [Pxx] | Input | [...] |
+| D3 | PB3 | Output Push-Pull | TL1_A |
+| D4 | PB5 | Output Push-Pull | TL1_B |
+| D5 | PB4 | Output Push-Pull | TL2_A |
+| D6 | PB10 | Output Push-Pull | TL2_B |
+| D7 | PA8 | Input | BTN_1 |
+| D8 | PA9 | Input | BTN_2 |
+| D9 | PC7 | Input | BTN_3 |
+| D10 | PB6 | Input | BTN_4 |
 
 #### 2.3 Tạo dự án trên STM32CubeIDE
 

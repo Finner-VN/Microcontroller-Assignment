@@ -165,15 +165,15 @@
 
 | Thiết bị | Chân Arduino | Chân STM32 | Chế độ GPIO | Tên (User Label) |
 | :--- | :---: | :---: | :--- | :--- |
-| Đèn giao thông 1 | D3 | [Pxx] | [Output PP] | [...] |
-| Đèn giao thông 1 | D4 | [Pxx] | [Output PP] | [...] |
-| Đèn giao thông 2 | D5 | [Pxx] | [Output PP] | [...] |
-| Đèn giao thông 2 | D6 | [Pxx] | [Output PP] | [...] |
-| Nút nhấn 1, 2 | D7, D8 | [Pxx, Pxx] | [Input, Pull-?] | [...] |
-| Nút nhấn 3, 4 | D9, D10 | [Pxx, Pxx] | [Input, Pull-?] | [...] |
-| LED trên mạch | – | PA5, PC9 | Output PP | [...] |
-| Nút USER | – | PC13 | [Input] | [...] |
-| DHT20, LCD (I2C) | Khe I2C | [SCL, SDA] | I2C | [Địa chỉ: 0x.., 0x..] |
+| Đèn giao thông 1 | D3 | PB3 | Output Push-Pull | `TL1_A` |
+| Đèn giao thông 1 | D4 | PB5 | Output Push-Pull | `TL1_B` |
+| Đèn giao thông 2 | D5 | PB4 | Output Push-Pull | `TL2_A` |
+| Đèn giao thông 2 | D6 | PB10 | Output Push-Pull | `TL2_B` |
+| Nút nhấn 1, 2 | D7, D8 | PA8, PA9 | Input, No Pull (`GPIO_NOPULL`) | `BTN_1`, `BTN_2` |
+| Nút nhấn 3, 4 | D9, D10 | PC7, PB6 | Input, No Pull (`GPIO_NOPULL`) | `BTN_3`, `BTN_4` |
+| LED trên mạch | – | PA5, PC9 | Output PP (PA5; PC9 chưa cấu hình trong `.ioc`) | `LD2 [Green Led]` |
+| Nút USER | – | PC13 | Input / EXTI Rising (`GPIO_MODE_IT_RISING`, `GPIO_NOPULL`) | `B1 [Blue PushButton]` |
+| DHT20, LCD (I2C) | Khe I2C | PB8 (SCL), PB9 (SDA) | I2C1 | [Địa chỉ: 0x.., 0x..] |
 
 > **[Hướng dẫn]** Trình bày kết quả kiểm thử để xác định tổ hợp 2 tín hiệu điều khiển mỗi module đèn.
 
