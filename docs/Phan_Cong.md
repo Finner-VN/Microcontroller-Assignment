@@ -4,8 +4,8 @@
 **Đề tài:** Hệ thống đèn giao thông 2 tuyến đường trên mạch XNUCLEO-F103RB  
 **Nhóm:** [XX]  
 **Thành viên:**
-- **Người 1 – Core, Traffic Control & Integration:** [Họ tên – MSSV]
-- **Người 2 – Input, I2C Peripherals & Tuning/UI:** [Họ tên – MSSV]
+- **Người 1 – Core, Traffic Control & Integration:** Nguyễn Thanh Duy
+- **Người 2 – Input, I2C Peripherals & Tuning/UI:** Nguyễn Cao Bình
 
 > Tài liệu này quy định người chịu trách nhiệm chính, đầu ra cần bàn giao và cách phối hợp giữa hai thành viên. Đây là kế hoạch phân công tối ưu dựa trên mức độ phụ thuộc phần cứng thực tế và việc tái sử dụng nền tảng Scheduler/FSM từ các bài thí nghiệm trước; các thông số phần cứng, API và hành vi chưa được nhóm kiểm chứng phải được cập nhật theo kết quả triển khai thực tế.
 
