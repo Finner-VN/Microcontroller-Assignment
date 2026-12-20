@@ -57,5 +57,6 @@ extern DHT20_Data_t dht20_data;
 #include "scheduler.h"
 #include "software_timer.h"
 #include "timer_callback.h"
+#include "traffic_light.h"
 
 #endif /* INC_GLOBAL_H_ */

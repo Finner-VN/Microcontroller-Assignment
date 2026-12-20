@@ -98,6 +98,7 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   button_init();
+  traffic_init();
   software_timer_init();
   SCH_Init();
   /* TIM2 tick = 10 ms, so PERIOD = 1 means every 10 ms. */
