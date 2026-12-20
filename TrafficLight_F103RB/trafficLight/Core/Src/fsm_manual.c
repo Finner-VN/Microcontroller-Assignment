@@ -2,36 +2,15 @@
  * fsm_manual.c
  *
  * Implements manual traffic light control with mandatory amber clearance,
- * emergency all-red stop (BUTTON_4), and 2 Hz amber warning blink (BUTTON_3).
- * Hardware-independent: uses only traffic_light, software_timer, and button APIs.
+ * emergency all-red stop (BUTTON_4), and 2 Hz amber warning blink (BUTTON_3)
+ * using explicit switch-case transitions matching LAB_3 style.
+ * Hardware-independent: no HAL_* calls.
  */
 
 #include "global.h"
 #include "fsm_manual.h"
 
 static ManualState_t manual_state = MAN_INIT;
-
-static void manual_restart_idle_timer(void)
-{
-#if (MANUAL_IDLE_TIMEOUT_MS > 0U)
-	software_timer_set(SOFT_TIMER_MODE_TIMEOUT, MANUAL_IDLE_TIMEOUT_MS);
-#endif
-}
-
-static void manual_enter_all_red(void)
-{
-	software_timer_reset(SOFT_TIMER_AUTO_PHASE);
-	software_timer_reset(SOFT_TIMER_BLINK);
-	traffic_all_red();
-	manual_state = MAN_ALL_RED;
-}
-
-static void manual_enter_blink_amber(void)
-{
-	software_timer_reset(SOFT_TIMER_AUTO_PHASE);
-	traffic_blink_start(LIGHT_AMBER);
-	manual_state = MAN_BLINK_AMBER;
-}
 
 void fsm_manual_enter(AutoState_t from_auto_state)
 {
@@ -70,7 +49,9 @@ void fsm_manual_enter(AutoState_t from_auto_state)
 		break;
 	}
 
-	manual_restart_idle_timer();
+#if (MANUAL_IDLE_TIMEOUT_MS > 0U)
+	software_timer_set(SOFT_TIMER_MODE_TIMEOUT, MANUAL_IDLE_TIMEOUT_MS);
+#endif
 }
 
 void fsm_manual_exit(void)
@@ -89,19 +70,31 @@ void fsm_manual_run(void)
 
 	/* Priority 1: Emergency all-red stop (BUTTON_4) from any manual state. */
 	if (btn4 != 0U) {
-		manual_enter_all_red();
-		manual_restart_idle_timer();
+		software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+		software_timer_reset(SOFT_TIMER_BLINK);
+		traffic_all_red();
+		manual_state = MAN_ALL_RED;
+#if (MANUAL_IDLE_TIMEOUT_MS > 0U)
+		software_timer_set(SOFT_TIMER_MODE_TIMEOUT, MANUAL_IDLE_TIMEOUT_MS);
+#endif
 		return;
 	}
 
 	/* Priority 2: Toggle 2 Hz amber warning blink (BUTTON_3). */
 	if (btn3 != 0U) {
 		if (manual_state == MAN_BLINK_AMBER) {
-			manual_enter_all_red();
+			software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+			software_timer_reset(SOFT_TIMER_BLINK);
+			traffic_all_red();
+			manual_state = MAN_ALL_RED;
 		} else {
-			manual_enter_blink_amber();
+			software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+			traffic_blink_start(LIGHT_AMBER);
+			manual_state = MAN_BLINK_AMBER;
 		}
-		manual_restart_idle_timer();
+#if (MANUAL_IDLE_TIMEOUT_MS > 0U)
+		software_timer_set(SOFT_TIMER_MODE_TIMEOUT, MANUAL_IDLE_TIMEOUT_MS);
+#endif
 		return;
 	}
 
@@ -161,13 +154,20 @@ void fsm_manual_run(void)
 
 	case MAN_INIT:
 	default:
-		manual_enter_all_red();
+		software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+		software_timer_reset(SOFT_TIMER_BLINK);
+		traffic_all_red();
+		manual_state = MAN_ALL_RED;
 		break;
 	}
 
+#if (MANUAL_IDLE_TIMEOUT_MS > 0U)
 	if (activity != 0U) {
-		manual_restart_idle_timer();
+		software_timer_set(SOFT_TIMER_MODE_TIMEOUT, MANUAL_IDLE_TIMEOUT_MS);
 	}
+#else
+	(void)activity;
+#endif
 }
 
 ManualState_t fsm_manual_get_state(void)

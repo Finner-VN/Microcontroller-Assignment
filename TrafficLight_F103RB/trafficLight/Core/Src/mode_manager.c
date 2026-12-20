@@ -1,9 +1,9 @@
 /*
  * mode_manager.c
  *
- * Top-level dispatcher coordinating MODE_AUTOMATIC, MODE_MANUAL, and MODE_TUNING.
- * Ensures timers and lamp outputs are reset cleanly at every mode boundary.
- * Hardware-independent: uses only FSM, traffic_light, software_timer, and button APIs.
+ * Top-level dispatcher coordinating MODE_AUTOMATIC, MODE_MANUAL, and MODE_TUNING
+ * with explicit switch-case transitions matching LAB_3 style.
+ * Hardware-independent: no HAL_* calls.
  */
 
 #include "global.h"
@@ -31,14 +31,6 @@ __attribute__((weak)) void fsm_tuning_exit(uint8_t confirm)
 {
 	(void)confirm;
 	software_timer_reset(SOFT_TIMER_BLINK);
-}
-
-static void mode_switch_to_automatic(void)
-{
-	software_timer_reset(SOFT_TIMER_BLINK);
-	software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
-	system_mode = MODE_AUTOMATIC;
-	fsm_automatic_init();
 }
 
 void mode_manager_init(void)
@@ -73,11 +65,17 @@ void mode_manager_run(void)
 
 		case MODE_TUNING:
 			fsm_tuning_exit(0U);
-			mode_switch_to_automatic();
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
 			return;
 
 		default:
-			mode_manager_init();
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
 			return;
 		}
 	}
@@ -90,13 +88,19 @@ void mode_manager_run(void)
 	case MODE_MANUAL:
 		if (isButtonPressed(BUTTON_USER) != 0U) {
 			fsm_manual_exit();
-			mode_switch_to_automatic();
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
 			break;
 		}
 #if (MANUAL_IDLE_TIMEOUT_MS > 0U)
 		if (software_timer_is_expired(SOFT_TIMER_MODE_TIMEOUT) != 0U) {
 			fsm_manual_exit();
-			mode_switch_to_automatic();
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
 			break;
 		}
 #endif
@@ -106,14 +110,20 @@ void mode_manager_run(void)
 	case MODE_TUNING:
 		if (isButtonPressed(BUTTON_USER) != 0U) {
 			fsm_tuning_exit(1U);
-			mode_switch_to_automatic();
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
 			break;
 		}
 		fsm_tuning_run();
 		break;
 
 	default:
-		mode_manager_init();
+		software_timer_reset(SOFT_TIMER_BLINK);
+		software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+		system_mode = MODE_AUTOMATIC;
+		fsm_automatic_init();
 		break;
 	}
 }
