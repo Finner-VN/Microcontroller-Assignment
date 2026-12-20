@@ -58,5 +58,8 @@ extern DHT20_Data_t dht20_data;
 #include "software_timer.h"
 #include "timer_callback.h"
 #include "traffic_light.h"
+#include "fsm_automatic.h"
+#include "fsm_manual.h"
+#include "mode_manager.h"
 
 #endif /* INC_GLOBAL_H_ */
