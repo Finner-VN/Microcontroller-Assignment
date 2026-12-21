@@ -100,10 +100,12 @@ int main(void)
   button_init();
   traffic_init();
   software_timer_init();
+  mode_manager_init();
   SCH_Init();
   /* TIM2 tick = 10 ms, so PERIOD = 1 means every 10 ms. */
   SCH_Add_Task(software_timer_run, 0U, 1U);
   SCH_Add_Task(button_reading, 0U, 1U);
+  SCH_Add_Task(mode_manager_run, 0U, 1U);
   /* Start TIM2 only after all software modules and tasks are ready. */
   if (HAL_TIM_Base_Start_IT(&htim2) != HAL_OK) {
     Error_Handler();
