@@ -22,9 +22,8 @@
 
 | STT | Họ và tên | MSSV | Nhóm | Nhiệm vụ phụ trách | Đóng góp |
 | :---: | :--- | :---: | :---: | :--- | :---: |
-| 1 | [Họ và tên] | [MSSV] | [Nhóm] | [Nhiệm vụ chính] | [..]% |
-| 2 | [Họ và tên] | [MSSV] | [Nhóm] | [Nhiệm vụ chính] | [..]% |
-| 3 | [Họ và tên] | [MSSV] | [Nhóm] | [Nhiệm vụ chính] | [..]% |
+| 1 | Nguyễn Thanh Duy | [MSSV] | [Nhóm] | Core, Traffic Control & Integration | [..]% |
+| 2 | Nguyễn Cao Bình | [MSSV] | [Nhóm] | Input, I2C Peripherals & Tuning/UI | [..]% |
 
 ### MÃ NGUỒN DỰ ÁN
 
@@ -98,11 +97,9 @@
 
 ### 1.3 Sơ đồ khối hệ thống
 
-> **[Hướng dẫn]** Vẽ sơ đồ khối thể hiện các lớp của hệ thống: lớp phần cứng (GPIO, I2C, Timer), lớp driver/module (button, software timer, DHT20, LCD, traffic light), lớp scheduler và lớp ứng dụng (các máy trạng thái).
+![Hình 1.2: Sơ đồ khối kiến trúc phân lớp hệ thống](diagrams/system_block_diagram.png)
 
-| `[Chèn sơ đồ khối hệ thống]` |
-| :---: |
-| *Hình 1.2: Sơ đồ khối hệ thống* |
+*Hình 1.2: Sơ đồ khối kiến trúc phân lớp hệ thống ([nguồn Draw.io](diagrams/system_block_diagram.drawio))*
 
 ---
 
@@ -110,50 +107,99 @@
 
 ### 2.1 Tổng quan các chế độ hoạt động
 
-> **[Hướng dẫn]** Trình bày 3 chế độ lớn: Tự động – Bằng tay – Chỉnh thời gian. Nêu rõ trạng thái khởi động của hệ thống sau khi cấp nguồn/reset và chức năng của từng nút nhấn trong mỗi chế độ.
+Hệ thống hoạt động theo 3 chế độ lớn được quản lý qua biến dùng chung `system_mode` (`SystemMode_t` trong `global.h`):
 
-| Nút nhấn | Chế độ tự động | Chế độ bằng tay | Chế độ chỉnh thời gian |
+- **`MODE_AUTOMATIC` (Chế độ tự động):** Hai tuyến đèn Đỏ – Xanh – Vàng luân phiên theo 4 pha an toàn (`RED1_GREEN2` → `RED1_AMBER2` → `GREEN1_RED2` → `AMBER1_RED2`). LCD hiển thị đếm ngược từng giây của 2 tuyến cùng nhiệt độ/độ ẩm từ DHT20.
+- **`MODE_MANUAL` (Chế độ bằng tay):** Cho phép người vận hành chủ động đổi luồng ưu tiên (luôn đi qua pha đệm Vàng an toàn), bật cảnh báo nhấp nháy Vàng 2 tuyến (2 Hz), hoặc dừng khẩn cấp Đỏ 2 tuyến.
+- **`MODE_TUNING` (Chế độ chỉnh thời gian):** Cho phép chọn loại đèn (`RED`, `GREEN`, `AMBER`), tăng/giảm thời gian hiển thị trực tiếp trên LCD và xác nhận lưu sau khi kiểm tra ràng buộc hợp lệ *(phần chi tiết UI và kiểm tra biên do Người 2 hoàn thiện)*.
+
+**Trạng thái khởi động sau khi cấp nguồn/reset:** Hệ thống vào `MODE_AUTOMATIC` ở pha khởi tạo `AUTO_INIT` rồi chuyển ngay sang `AUTO_RED1_GREEN2` với bộ thời gian mặc định trong `global.c`: `time_red = 5 s`, `time_green = 3 s`, `time_amber = 2 s` (thỏa mãn $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$).
+
+| Nút nhấn | Chế độ tự động (`MODE_AUTOMATIC`) | Chế độ bằng tay (`MODE_MANUAL`) | Chế độ chỉnh thời gian (`MODE_TUNING`) |
 | :--- | :--- | :--- | :--- |
-| Nút 1 (D7) | [...] | [...] | [...] |
-| Nút 2 (D8) | [...] | [...] | [...] |
-| Nút 3 (D9) | [...] | [...] | [...] |
-| Nút 4 (D10) | [...] | [...] | [...] |
-| Nút USER (PC13) | [...] | [...] | [...] |
+| Nút 1 (D7 / `PA8` – `BUTTON_1`) | Chuyển sang `MODE_MANUAL` | Chuyển sang `MODE_TUNING` | Chuyển về `MODE_AUTOMATIC` (thoát/hủy hoặc kiểm tra theo quy ước Tuning) |
+| Nút 2 (D8 / `PA9` – `BUTTON_2`) | Không tác dụng | Chuyển luồng ưu tiên qua pha đệm Vàng (`RED1_GREEN2 → RED1_AMBER2 → GREEN1_RED2 → AMBER1_RED2 → RED1_GREEN2`) | Chọn loại đèn cần chỉnh (`RED → GREEN → AMBER`) *(Người 2 xác nhận)* |
+| Nút 3 (D9 / `PC7` – `BUTTON_3`) | Không tác dụng | Bật/tắt cảnh báo nhấp nháy Vàng 2 tuyến (`MAN_BLINK_AMBER`, 2 Hz) | Tăng thời gian (+1 s; nhấn giữ tăng liên tục) *(Người 2 xác nhận)* |
+| Nút 4 (D10 / `PB6` – `BUTTON_4`) | Không tác dụng | Dừng khẩn cấp 2 tuyến Đỏ (`MAN_ALL_RED`) | Giảm thời gian (-1 s) *(Người 2 xác nhận)* |
+| Nút USER (`PC13` – `BUTTON_USER`) | Reset chu trình tự động về đầu pha `AUTO_RED1_GREEN2` | Quay nhanh về `MODE_AUTOMATIC` | Xác nhận lưu thời gian mới (nếu hợp lệ) và về `MODE_AUTOMATIC` *(Người 2 xác nhận)* |
 
 ### 2.2 Máy trạng thái chuyển chế độ
 
-> **[Hướng dẫn]** Vẽ máy trạng thái ở mức cao nhất, mỗi trạng thái là một chế độ lớn. Ghi rõ sự kiện (nút nhấn, nhấn giữ, timeout…) trên mỗi cung chuyển.
+![Hình 2.1: Máy trạng thái chuyển đổi giữa các chế độ](diagrams/fsm_mode.png)
 
-| `[Chèn sơ đồ máy trạng thái chuyển chế độ]` |
-| :---: |
-| *Hình 2.1: Máy trạng thái chuyển đổi giữa các chế độ* |
+*Hình 2.1: Máy trạng thái chuyển đổi giữa các chế độ ([nguồn Draw.io](diagrams/fsm_mode.drawio))*
 
 | Chế độ hiện tại | Sự kiện | Chế độ kế tiếp | Hành động khi chuyển |
 | :--- | :--- | :--- | :--- |
-| `AUTOMATIC` | [...] | `MANUAL` | [...] |
-| `MANUAL` | [...] | `TUNING` | [...] |
-| `TUNING` | [...] | `AUTOMATIC` | [...] |
-| [...] | [...] | [...] | [...] |
+| `MODE_AUTOMATIC` | `isButtonPressed(BUTTON_1)` | `MODE_MANUAL` | Hủy/reset `SOFT_TIMER_AUTO_PHASE`, `SOFT_TIMER_AUTO_1S`, `SOFT_TIMER_BLINK`; đưa đèn về trạng thái an toàn (`MAN_INIT`); reset `counter_lane1/2 = 0`; đặt `system_mode = MODE_MANUAL`; nạp `SOFT_TIMER_MODE_TIMEOUT` nếu bật auto-return. |
+| `MODE_MANUAL` | `isButtonPressed(BUTTON_1)` | `MODE_TUNING` | Dừng `SOFT_TIMER_BLINK`, `SOFT_TIMER_MODE_TIMEOUT`; đưa đèn về trạng thái an toàn (`traffic_all_red()` hoặc nhấp nháy Vàng cảnh báo); nạp bản sao tạm `time_red/green/amber` cho `fsm_tuning`; đặt `system_mode = MODE_TUNING`. |
+| `MODE_MANUAL` | `isButtonPressed(BUTTON_USER)` hoặc `SOFT_TIMER_MODE_TIMEOUT` hết hạn *(tùy chọn)* | `MODE_AUTOMATIC` | Dừng `SOFT_TIMER_BLINK`, `SOFT_TIMER_MODE_TIMEOUT`; đặt `system_mode = MODE_AUTOMATIC`; khởi động lại `fsm_automatic` từ `AUTO_INIT` (`AUTO_RED1_GREEN2`). |
+| `MODE_TUNING` | `isButtonPressed(BUTTON_USER)` (hoặc `BUTTON_1`) | `MODE_AUTOMATIC` | Kiểm tra hợp lệ `min <= T <= max` và $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$; chỉ ghi đè `time_red/green/amber` nếu hợp lệ (nếu sai thì giữ bộ thời gian cũ và cảnh báo LCD); dừng `SOFT_TIMER_BLINK`; đặt `system_mode = MODE_AUTOMATIC`; chạy lại từ `AUTO_INIT`. |
 
 ### 2.3 Phân tích chuyển đổi giữa các chế độ lớn
 
-> **[Hướng dẫn]** Đây là phần trọng tâm của báo cáo. Với mỗi cung chuyển giữa các chế độ lớn (ví dụ: từ tự động sang bằng tay), giải thích kỹ:
-> 1. Trạng thái đèn của 2 tuyến ngay sau khi chuyển;
-> 2. Các software timer và task trong scheduler được thêm/xóa/khởi tạo lại như thế nào;
-> 3. Các biến đếm thời gian được xử lý ra sao;
-> 4. Nội dung hiển thị trên LCD thay đổi thế nào;
-> 5. Cách hệ thống đảm bảo an toàn (không để 2 tuyến cùng đèn Xanh).
+Trong toàn bộ hệ thống, giao diện LCD được cập nhật tập trung qua task định kỳ `lcd_update()` (đọc trực tiếp `system_mode`, `lane1_state`, `lane2_state`, `counter_lane1`, `counter_lane2`, `tuning_target`, `tuning_value`, `dht20_data` từ `global.h`), nhờ đó các FSM không gọi trực tiếp API `lcd_*` hay `HAL_*`. Việc đảm bảo an toàn **không bao giờ để 2 tuyến cùng bật đèn Xanh** được thực thi theo **2 lớp độc lập**:
+1. **Lớp FSM:** Thiết kế chuyển trạng thái chỉ dùng các tổ hợp hợp lệ và luôn có pha đệm Vàng/Đỏ khi đổi luồng ưu tiên.
+2. **Lớp Driver (`traffic_light.c`):** `traffic_set()` tự động chuyển tuyến đối diện về `LIGHT_RED` trước khi bật `LIGHT_GREEN`, còn `traffic_set_both()` từ chối tổ hợp `(LIGHT_GREEN, LIGHT_GREEN)` và chuyển sang fallback an toàn `(LIGHT_RED, LIGHT_RED)`; đồng thời luôn ghi tuyến rời `LIGHT_GREEN` trước tuyến vào `LIGHT_GREEN`.
 
-#### 2.3.1 Từ chế độ tự động sang chế độ bằng tay
-`[Nội dung]`
+#### 2.3.1 Từ chế độ tự động sang chế độ bằng tay (`MODE_AUTOMATIC` → `MODE_MANUAL`)
 
-#### 2.3.2 Từ chế độ bằng tay sang chế độ chỉnh thời gian
-`[Nội dung]`
+1. **Trạng thái đèn của 2 tuyến ngay sau khi chuyển:**
+   - Nếu rời `MODE_AUTOMATIC` khi đang ở pha **Vàng** (`AUTO_RED1_AMBER2` hoặc `AUTO_AMBER1_RED2`), hệ thống **không nhảy thẳng sang Xanh ngược lại** mà chuyển về trạng thái an toàn **`MAN_ALL_RED`** (cả 2 tuyến cùng Đỏ) để xe trong giao lộ thoát hết.
+   - Nếu rời `MODE_AUTOMATIC` khi đang ở pha `AUTO_RED1_GREEN2` hoặc `AUTO_GREEN1_RED2`, `MAN_INIT` có thể giữ đúng pha an toàn tương ứng (`MAN_RED1_GREEN2` hoặc `MAN_GREEN1_RED2`) hoặc chuyển về `MAN_ALL_RED` tùy chính sách chốt cuối của nhóm; trong thiết kế mặc định của Người 1, **pha Vàng luôn vào `MAN_ALL_RED`**, các pha còn lại giữ nguyên pha hiện tại để không cắt đột ngột luồng đang Xanh.
+2. **Software timer và task trong scheduler:**
+   - Gọi `software_timer_reset(SOFT_TIMER_AUTO_PHASE)`, `software_timer_reset(SOFT_TIMER_AUTO_1S)` và `software_timer_reset(SOFT_TIMER_BLINK)` để đảm bảo timer đếm pha của chế độ tự động không kích hoạt trễ sau khi đã sang `MANUAL`.
+   - Các task định kỳ trên scheduler (`software_timer_run`, `button_reading`, `fsm_run`, `lcd_update`, `dht20_trigger`) giữ nguyên; **không cần xóa/thêm task** vì `mode_manager` điều phối theo `system_mode`, giúp tránh rủi ro tràn mảng task hay lệch lịch.
+   - Nếu bật cơ chế tự quay về `AUTOMATIC` khi không thao tác, nạp `software_timer_set(SOFT_TIMER_MODE_TIMEOUT, MODE_IDLE_TIMEOUT_MS)`.
+3. **Các biến đếm thời gian:**
+   - `time_red`, `time_green`, `time_amber` được **giữ nguyên** không bị thay đổi.
+   - `counter_lane1`, `counter_lane2` được đặt về `0` (không còn đếm ngược pha tự động).
+4. **Nội dung hiển thị trên LCD:**
+   - `system_mode` chuyển sang `MODE_MANUAL`; ở chu kỳ `lcd_update()` kế tiếp (200–500 ms), LCD đổi nhãn chế độ từ `AUTO` sang `MAN`, hiển thị trạng thái đèn hiện tại (`RED`/`GRN`/`AMB`/`BLINK AMB`/`ALL RED`) cùng nhiệt độ và độ ẩm từ `dht20_data`.
+5. **Đảm bảo an toàn (không để 2 tuyến cùng Xanh):**
+   - Áp dụng cơ chế bảo vệ 2 lớp ở trên; mọi thao tác rời pha Vàng đều đi qua `MAN_ALL_RED`, không tồn tại đường chuyển trực tiếp từ `GREEN1` sang `GREEN2` mà không qua pha đệm.
 
-#### 2.3.3 Từ chế độ chỉnh thời gian về chế độ tự động
-> **[Hướng dẫn]** Giải thích cách kiểm tra tính hợp lệ của thời gian mới (ví dụ: ràng buộc giữa thời gian Đỏ, Xanh, Vàng) và cách áp dụng thời gian mới vào chu kỳ tự động.
+#### 2.3.2 Từ chế độ bằng tay sang chế độ chỉnh thời gian (`MODE_MANUAL` → `MODE_TUNING`)
 
-`[Nội dung]`
+1. **Trạng thái đèn của 2 tuyến ngay sau khi chuyển:**
+   - Hệ thống chuyển đèn 2 tuyến sang trạng thái an toàn (`traffic_all_red()` hoặc nhấp nháy màu đèn đang chọn ở tần số 2 Hz qua `traffic_blink_start()` — tránh giữ `LIGHT_GREEN` tĩnh trong lúc người vận hành cấu hình thời gian).
+   - Lưu ý: khi dùng `traffic_blink_start(LIGHT_GREEN)` (nếu Người 2 muốn nhấp nháy đèn Xanh khi chỉnh $T_{\text{Xanh}}$), `traffic_blink_both()` gọi `traffic_set_both(LIGHT_GREEN, LIGHT_GREEN)` và lớp bảo vệ trong `traffic_light.c` sẽ tự động fallback sang `LIGHT_RED` — **do đó trong `MODE_TUNING` nên nhấp nháy Vàng cảnh báo hoặc giữ `ALL_RED`** để đúng nghĩa an toàn và không gây nhầm lẫn *(Người 2 rà soát thêm khi hiện thực `fsm_tuning`)*.
+2. **Software timer và task trong scheduler:**
+   - Gọi `software_timer_reset(SOFT_TIMER_BLINK)` và `software_timer_reset(SOFT_TIMER_MODE_TIMEOUT)`; sau đó `fsm_tuning` tự khởi tạo lại `SOFT_TIMER_BLINK` nếu dùng chế độ nhấp nháy báo hiệu thông số đang chỉnh.
+   - Các task định kỳ trên scheduler giữ nguyên; `dht20` vẫn đọc không chặn bình thường.
+3. **Các biến đếm thời gian:**
+   - `time_red`, `time_green`, `time_amber` **chưa bị sửa trực tiếp** khi mới vào `MODE_TUNING`.
+   - `fsm_tuning` sao chép giá trị hiện tại sang biến đệm chỉnh sửa (`tuning_target = LIGHT_RED`, `tuning_value = time_red` trong `global.h`) để nếu người dùng hủy hoặc nhập sai thì bộ thời gian gốc vẫn nguyên vẹn.
+4. **Nội dung hiển thị trên LCD:**
+   - `lcd_update()` nhận `system_mode == MODE_TUNING`, chuyển giao diện sang menu chỉnh thời gian (`TUNING`), hiển thị loại đèn (`tuning_target`), giá trị tạm (`tuning_value`) và thông số môi trường nếu còn dòng trống.
+5. **Đảm bảo an toàn:**
+   - Hai tuyến không ở trạng thái đối lập Xanh/Đỏ hoạt động nửa chừng; nếu hệ thống đang nhấp nháy Vàng/Đỏ khẩn cấp từ `MANUAL` thì được reset timer sạch sẽ trước khi `TUNING` điều khiển đèn.
+
+#### 2.3.3 Từ chế độ chỉnh thời gian về chế độ tự động (`MODE_TUNING` → `MODE_AUTOMATIC`)
+
+1. **Kiểm tra hợp lệ & xử lý biến thời gian:**
+   - Trước khi áp dụng bộ thời gian mới, kiểm tra đồng thời:
+     - Ngưỡng biên hợp lệ `[min, max]` của từng đèn (`time_red`, `time_green`, `time_amber` — ngưỡng cụ thể do Người 2 chốt trong `fsm_tuning`).
+     - Ràng buộc cân bằng chu kỳ: $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$.
+   - Nếu **hợp lệ**: cập nhật vào `time_red`, `time_green`, `time_amber`.
+   - Nếu **không hợp lệ**: tuyệt đối không ghi đè; giữ nguyên bộ thời gian hợp lệ trước đó và hiển thị cảnh báo lên LCD *(quy tắc chuẩn hóa/từ chối cụ thể do Người 2 chốt trong `fsm_tuning`)*.
+2. **Trạng thái đèn của 2 tuyến ngay sau khi chuyển:**
+   - Sau khi `fsm_tuning` hoàn tất xác nhận, `mode_manager` đặt `system_mode = MODE_AUTOMATIC` và đưa `fsm_automatic` về **`AUTO_INIT`** để bắt đầu chu trình mới an toàn từ `AUTO_RED1_GREEN2` (`traffic_set_both(LIGHT_RED, LIGHT_GREEN)`).
+3. **Software timer và task trong scheduler:**
+   - Gọi `software_timer_reset(SOFT_TIMER_BLINK)` để ngắt nhấp nháy của chế độ chỉnh thời gian.
+   - `AUTO_INIT` nạp lại `SOFT_TIMER_AUTO_PHASE = time_green * 1000 ms` và `SOFT_TIMER_AUTO_1S = 1000 ms`.
+4. **Nội dung hiển thị trên LCD:**
+   - `lcd_update()` chuyển từ màn hình `TUNING` về màn hình `AUTO`, hiển thị đếm ngược theo bộ thời gian mới (`counter_lane1 = time_red`, `counter_lane2 = time_green`).
+5. **Đảm bảo an toàn:**
+   - Nhờ ràng buộc $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$, hai tuyến không bao giờ bị lệch pha gây cùng Xanh ở các chu kỳ tiếp theo; việc khởi động lại từ `AUTO_INIT` đảm bảo timer và đèn luôn đồng bộ ngay từ giây đầu tiên.
+
+#### 2.3.4 Từ chế độ bằng tay về chế độ tự động (`MODE_MANUAL` → `MODE_AUTOMATIC`)
+
+1. **Sự kiện kích hoạt:** Người vận hành nhấn `BUTTON_USER` (quay nhanh về tự động) hoặc `SOFT_TIMER_MODE_TIMEOUT` hết hạn *(nếu nhóm bật auto-return)*.
+2. **Trạng thái đèn:** Chuyển qua `AUTO_INIT` vào pha `AUTO_RED1_GREEN2` bằng `traffic_set_both(LIGHT_RED, LIGHT_GREEN)`. Nếu đang từ `MAN_GREEN1_RED2`, hàm `traffic_set_both()` đảm bảo tắt `GREEN1` trước khi bật `GREEN2`.
+3. **Software timer & task:** Gọi `software_timer_reset(SOFT_TIMER_BLINK)` và `software_timer_reset(SOFT_TIMER_MODE_TIMEOUT)`; sau đó `AUTO_INIT` nạp `SOFT_TIMER_AUTO_PHASE` và `SOFT_TIMER_AUTO_1S`.
+4. **Biến thời gian & LCD:** Giữ nguyên `time_red`, `time_green`, `time_amber`; đặt lại `counter_lane1/2` theo pha khởi đầu và để `lcd_update()` cập nhật giao diện `AUTO`.
+5. **Đảm bảo an toàn:** Nếu rời `MAN_BLINK_AMBER` hoặc `MAN_ALL_RED`, mọi timer nhấp nháy đã bị dừng trước khi `fsm_automatic` ghi trạng thái mới, tránh việc `SOFT_TIMER_BLINK` ghi đè `LIGHT_OFF` vào pha tự động.
 
 ---
 
@@ -185,9 +231,64 @@
 | 1 | 1 | [...] |
 
 ```c
-/* Trích đoạn cấu hình GPIO (main.c – MX_GPIO_Init) */
-static void MX_GPIO_Init(void) {
-    // TODO: dán mã nguồn của nhóm
+/* Trích đoạn cấu hình GPIO (TrafficLight_F103RB/trafficLight/Core/Src/main.c – MX_GPIO_Init) */
+static void MX_GPIO_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOB, TL2_B_Pin|TL1_A_Pin|TL2_A_Pin|TL1_B_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin : B1_Pin */
+  GPIO_InitStruct.Pin = B1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : LD2_Pin */
+  GPIO_InitStruct.Pin = LD2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LD2_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : TL2_B_Pin TL1_A_Pin TL2_A_Pin TL1_B_Pin */
+  GPIO_InitStruct.Pin = TL2_B_Pin|TL1_A_Pin|TL2_A_Pin|TL1_B_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : BTN_3_Pin */
+  GPIO_InitStruct.Pin = BTN_3_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(BTN_3_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : BTN_1_Pin BTN_2_Pin */
+  GPIO_InitStruct.Pin = BTN_1_Pin|BTN_2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : BTN_4_Pin */
+  GPIO_InitStruct.Pin = BTN_4_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(BTN_4_GPIO_Port, &GPIO_InitStruct);
+
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 ```
 
@@ -195,35 +296,65 @@ static void MX_GPIO_Init(void) {
 
 #### 3.2.1 Lựa chọn cấu trúc dữ liệu
 
-> **[Hướng dẫn]** Trình bày lựa chọn Array hay Linked List, so sánh ưu/nhược điểm và lý do lựa chọn. Giải thích cách tổ chức danh sách task (ví dụ: sắp xếp theo Delay tương đối) để `SCH_Update` đạt $O(1)$.
+Nhóm lựa chọn **mảng tĩnh sắp xếp theo thời điểm chạy (`sTask SCH_tasks_G[SCH_MAX_TASKS]` với `SCH_MAX_TASKS = 40U`)** thay vì Linked List động vì các lý do sau:
+
+| Tiêu chí | Mảng tĩnh (đã chọn) | Danh sách liên kết (Linked List) |
+| :--- | :--- | :--- |
+| Bộ nhớ RAM | Cấp phát tĩnh cố định, không phân mảnh heap, an toàn cho STM32F103RB (20 KB RAM) | Cần cấp phát động (`malloc`/`free`) hoặc memory pool phức tạp hơn |
+| Truy cập phần tử đầu | Truy cập trực tiếp `SCH_tasks_G[0]` trong $O(1)$ | Truy cập qua con trỏ `head` trong $O(1)$ |
+| Chèn / xóa | Dịch phần tử kề nhau, chi phí rất nhỏ với `SCH_MAX_TASKS = 40` | Cập nhật con trỏ, không cần dịch mảng nhưng tốn thêm RAM cho con trỏ `next` |
+| Độ tin cậy thời gian thực | Xác định trước giới hạn bộ nhớ và thời gian chạy tối đa | Dễ gặp lỗi con trỏ treo hoặc rò rỉ bộ nhớ nếu quản lý không chặt |
+
+Mỗi phần tử lưu `Delay` **tương đối** so với task đứng ngay trước nó, đồng thời danh sách luôn được sắp xếp tăng dần theo thời điểm đến hạn. Nhờ vậy, trong ngắt `TIM2`, hàm `SCH_Update()` chỉ cần kiểm tra và giảm `SCH_tasks_G[0].Delay` nên đạt độ phức tạp **$O(1)$**. Các thao tác thay đổi mảng được bảo vệ vùng găng bằng `SCH_Lock()` / `SCH_Unlock()` (lưu và khôi phục `PRIMASK` trong `sch_port.h`, an toàn cho lời gọi lồng nhau).
 
 ```c
+/* Core/Src/scheduler.c */
 typedef struct {
-    void   (*pTask)(void);
-    uint32_t Delay;
-    uint32_t Period;
-    uint8_t  RunMe;
+    void     (*pTask)(void);
+    uint32_t Delay;   /* Relative delay from the preceding task (in ticks) */
+    uint32_t Period;  /* 0 = one-shot task */
+    uint8_t  RunMe;   /* Meaningful only for the head task */
     uint32_t TaskID;
 } sTask;
 
-// TODO: khai báo cấu trúc dữ liệu của nhóm
+static sTask    SCH_tasks_G[SCH_MAX_TASKS]; /* Always sorted by due time */
+static uint8_t  SCH_count = 0U;
+static uint32_t SCH_next_id = 1U;
 ```
 
 #### 3.2.2 Hiện thực các hàm
 
-> **[Hướng dẫn]** Với mỗi hàm, trình bày mã nguồn và giải thích giải thuật. Riêng `SCH_Add_Task` cần giải thích cách chèn task vào đúng vị trí và cập nhật Delay tương đối của các task phía sau; `SCH_Dispatch_Tasks` cần giải thích cách xử lý one-shot task (`Period = 0`) và task tuần hoàn.
-
 | Hàm | Độ phức tạp | Giải thích |
 | :--- | :---: | :--- |
-| `SCH_Init` | [...] | [...] |
-| `SCH_Add_Task` | [$O(n)$] | [...] |
-| `SCH_Delete_Task` | [...] | [...] |
-| `SCH_Update` | $O(1)$ | [...] |
-| `SCH_Dispatch_Tasks` | [...] | [...] |
+| `SCH_Init` | $O(N_{\max})$ | Khóa ngắt, xóa toàn bộ mảng `SCH_tasks_G` bằng `memset`, đặt lại `SCH_count = 0U` và `SCH_next_id = 1U`. |
+| `SCH_Add_Task` | $O(n)$ | Cấp `TaskID` mới (tránh giá trị `NO_TASK_ID = 0U` khi tràn), gọi `Insert()` tìm vị trí chèn sao cho tổng `Delay` các phần tử trước $\le$ `delay` (dùng `<=` giữ thứ tự FIFO khi trùng thời điểm), dịch mảng sang phải, đặt `t->Delay = delay - sum`, trừ bớt `t->Delay` khỏi task kế sau (nếu có). |
+| `SCH_Delete_Task` | $O(n)$ | Tìm task theo `TaskID`. Nếu tồn tại, cộng dồn `Delay` còn lại của nó vào phần tử kế tiếp (`SCH_tasks_G[i + 1].Delay += SCH_tasks_G[i].Delay`), cập nhật lại cờ `RunMe` nếu phần tử kế lên đầu mảng và `Delay == 0`, rồi dịch mảng sang trái. |
+| `SCH_Update` | $O(1)$ | Gọi trong ngắt `TIM2` mỗi `10 ms`. Chỉ kiểm tra `SCH_count` và phần tử đầu `SCH_tasks_G[0]`: giảm `Delay` nếu `> 0`, bật `RunMe = 1U` khi `Delay == 0`. |
+| `SCH_Dispatch_Tasks` | $O(k \cdot n)$ | Vòng lặp trong `while(1)`: sao chép `SCH_tasks_G[0]` dưới vùng khóa ngắt, mở khóa ngắt rồi thực thi `t.pTask()`. Sau khi chạy xong, gọi `SCH_Delete_Task(t.TaskID)`; nếu xóa thành công (task chưa tự xóa chính mình) **và** `t.Period > 0U` thì chèn lại với `delay = t.Period`; ngược lại nếu `t.Period == 0U` (**one-shot task**) thì không chèn lại. |
 
 ```c
-void SCH_Update(void) {
-    // TODO: dán mã nguồn của nhóm
+/* ISR: inspects only the head element -> O(1) (Core/Src/scheduler.c) */
+void SCH_Update(void)
+{
+    if (SCH_count == 0U) {
+        return;
+    }
+    if (SCH_tasks_G[0].Delay > 0U) {
+        SCH_tasks_G[0].Delay--;
+    }
+    if (SCH_tasks_G[0].Delay == 0U) {
+        SCH_tasks_G[0].RunMe = 1U;
+    }
+}
+```
+
+```c
+/* Core/Src/timer_callback.c */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM2) {
+        SCH_Update();
+    }
 }
 ```
 
@@ -231,20 +362,36 @@ void SCH_Update(void) {
 
 | Task | Delay (ms) | Period (ms) | Mô tả |
 | :--- | :---: | :---: | :--- |
-| `[button_reading]` | [...] | [10] | [Đọc trạng thái nút nhấn] |
-| `[fsm_run]` | [...] | [...] | [...] |
-| `[dht20_read]` | [...] | [...] | [...] |
-| `[lcd_update]` | [...] | [...] | [...] |
-| `[one-shot task]` | [...] | 0 | [...] |
+| `software_timer_run` | 0 | 10 | Đã gắn trong `main.c` (`DELAY = 0U, PERIOD = 1U`): cập nhật các kênh `software_timer`. |
+| `button_reading` | 0 | 10 | Đã gắn trong `main.c` (`DELAY = 0U, PERIOD = 1U`): quét và chống dội 5 nút nhấn. |
+| `fsm_run` *(dự kiến)* | 0 | 10–20 | Chạy `mode_manager` và FSM tương ứng với `system_mode`. |
+| `lcd_update` *(dự kiến)* | 0 | 200–500 | Đọc tập trung trạng thái từ `global.h` và cập nhật nội dung LCD I2C. |
+| `dht20_trigger` *(dự kiến)* | 0 | 2000 | Gửi lệnh kích đo DHT20 (`0xAC, 0x33, 0x00`) và đặt one-shot đọc kết quả. |
+| `dht20_read_result` *(one-shot, dự kiến)* | 80 | 0 | Đọc kết quả nhiệt độ/độ ẩm sau 80 ms (`DELAY = 8U, PERIOD = 0U`), tự xóa sau khi chạy. |
 
-> **[Hướng dẫn]** Nêu chu kỳ ngắt timer (tick) dùng cho `SCH_Update` và cách tính Prescaler/Counter Period tương ứng.
+**Cấu hình ngắt timer tick (`TIM2`):**
+Hệ thống cấu hình `SYSCLK = 64 MHz` (từ `HSI/2 * PLL16`), `APB1 Prescaler = /2` (32 MHz) nên clock cấp cho `TIM2` là $f_{\text{TIM2}} = 64\text{ MHz}$. Trong `MX_TIM2_Init()` (`main.c`), chọn `Prescaler (PSC) = 6399` và `Period (ARR) = 99`:
+
+$$T = \frac{(PSC + 1) \times (ARR + 1)}{f_{\text{TIM2}}} = \frac{(6399 + 1) \times (99 + 1)}{64\,000\,000} = \frac{640\,000}{64\,000\,000} = 0{,}01\text{ s} = 10\text{ ms}$$
 
 ### 3.3 Hiện thực các module phụ trợ
 
 > **[Hướng dẫn]** Mỗi module trình bày: chức năng, giao diện hàm (API) trong file `.h`, giải thích phần hiện thực quan trọng. Đây thường là các module phụ thuộc phần cứng.
 
 #### 3.3.1 Software Timer
-`[Nội dung]`
+
+Module `software_timer` (`Core/Inc/software_timer.h`, `Core/Src/software_timer.c`) cung cấp 4 kênh timer phần mềm độc lập chạy theo nhịp `SOFT_TIMER_TICK_MS = 10U` (được cập nhật bởi task `software_timer_run` trên scheduler mỗi 10 ms):
+
+- `SOFT_TIMER_AUTO_PHASE`: đếm thời gian còn lại của pha đèn hiện tại trong `MODE_AUTOMATIC`.
+- `SOFT_TIMER_AUTO_1S`: nhịp 1 giây phục vụ cập nhật bộ đếm ngược.
+- `SOFT_TIMER_BLINK`: chu kỳ nhấp nháy đèn phản hồi trong `MODE_MANUAL` / `MODE_TUNING` (250 ms ON / 250 ms OFF = 2 Hz).
+- `SOFT_TIMER_MODE_TIMEOUT`: đếm thời gian chờ (idle timeout) để tự quay về `MODE_AUTOMATIC` khi không thao tác.
+
+**Đặc điểm cài đặt chính:**
+- `software_timer_set(timer_id, duration_ms)` kiểm tra biên `timer_id`, làm tròn lên bội số của 10 ms (`ticks = duration_ms / 10`, cộng 1 nếu có dư); nếu `duration_ms == 0` thì bật cờ hết hạn ngay.
+- `software_timer_reset(timer_id)` đưa cả `timer_counter` và `timer_flag` về `0`, dùng khi chuyển chế độ để tránh timer cũ gây tác động ngoài ý muốn.
+- `software_timer_is_expired(timer_id)` tự động xóa cờ `timer_flag` về `0` khi trả về `1`, đảm bảo mỗi lần timeout chỉ kích hoạt đúng một lần.
+- `software_timer_get_remaining_ms(timer_id)` trả về thời gian còn lại (làm tròn xuống theo bội số 10 ms) để FSM tính bộ đếm ngược hiển thị lên LCD.
 
 #### 3.3.2 Button
 > **[Hướng dẫn]** Giải thích cơ chế chống dội (debounce), phát hiện nhấn giữ (long press) nếu có.
@@ -252,7 +399,16 @@ void SCH_Update(void) {
 `[Nội dung]`
 
 #### 3.3.3 Module điều khiển đèn giao thông
-`[Nội dung]`
+
+Module `traffic_light` (`Core/Inc/traffic_light.h`, `Core/Src/traffic_light.c`) đóng gói hoàn toàn việc điều khiển 2 module đèn giao thông 2 chân tín hiệu (`TL1_A/B` = `PB3/PB5`, `TL2_A/B` = `PB4/PB10`), giúp các file FSM không gọi trực tiếp `HAL_GPIO_WritePin`.
+
+- **Tái sử dụng kiểu dữ liệu chung:** Dùng trực tiếp `TrafficState_t` từ `global.h` (`LIGHT_OFF`, `LIGHT_RED`, `LIGHT_GREEN`, `LIGHT_AMBER`) và đồng bộ biến `lane1_state`, `lane2_state` cho `lcd_update()`.
+- **Bảng mã 2 chân dễ cấu hình:** Ánh xạ 4 trạng thái qua 8 macro `TRAFFIC_CODE_{OFF,RED,GREEN,AMBER}_{A,B}` trong `traffic_light.h`; sau khi đo kiểm thực tế trên mạch chỉ cần cập nhật các macro này mà không phải sửa logic driver hay FSM.
+- **Cache trạng thái (tránh ghi GPIO dư thừa):** Duy trì `prev_lane_state[2]` khởi tạo bằng giá trị sentinel `0xFFU` (học theo mẫu `LAB_3`). Khi FSM gọi lại cùng một trạng thái đèn thì bỏ qua lệnh ghi GPIO; riêng `traffic_init()` reset cache và ép xuất `LIGHT_OFF` cho cả 2 tuyến.
+- **Cơ chế bảo vệ an toàn hai tuyến không cùng `LIGHT_GREEN`:**
+  - `traffic_set(lane, state)`: nếu yêu cầu bật `LIGHT_GREEN` trong khi tuyến đối diện đang `LIGHT_GREEN`, driver tự chuyển tuyến đối diện về `LIGHT_RED` trước.
+  - `traffic_set_both(lane1, lane2)`: nếu cả hai cùng yêu cầu `LIGHT_GREEN`, driver fallback an toàn về `(LIGHT_RED, LIGHT_RED)`; nếu hoán đổi `LIGHT_GREEN` giữa 2 tuyến thì luôn ghi tuyến rời `LIGHT_GREEN` trước để không xuất hiện xung trùng Xanh thoáng qua.
+- **Helper nhấp nháy không chặn (2 Hz):** `traffic_blink_both(state, turn_on)`, `traffic_blink_start(state)` và `traffic_blink_run(state)` dùng `SOFT_TIMER_BLINK` với chu kỳ `TRAFFIC_BLINK_PERIOD_MS = 250U`.
 
 #### 3.3.4 DHT20 và LCD (I2C)
 > **[Hướng dẫn]** Trình bày địa chỉ I2C, trình tự giao tiếp đọc dữ liệu DHT20, công thức chuyển đổi nhiệt độ/độ ẩm, và các hàm hiển thị LCD.
@@ -261,9 +417,9 @@ void SCH_Update(void) {
 
 | Module | File | Các hàm chính (API) |
 | :--- | :--- | :--- |
-| Software Timer | `software_timer.h` / `.c` | [...] |
-| Button | `button.h` / `.c` | [...] |
-| Traffic light | `[...].h` / `.c` | [...] |
+| Software Timer | `software_timer.h` / `.c` | `software_timer_init`, `software_timer_set`, `software_timer_reset`, `software_timer_is_expired`, `software_timer_get_remaining_ms`, `software_timer_run` |
+| Button | `button.h` / `.c` | `button_init`, `button_reading`, `isButtonPressed`, `isButtonLongPressed` |
+| Traffic light | `traffic_light.h` / `.c` | `traffic_init`, `traffic_set`, `traffic_set_both`, `traffic_get`, `traffic_all_off`, `traffic_all_red`, `traffic_blink_both`, `traffic_blink_start`, `traffic_blink_run` |
 | DHT20 | `[...].h` / `.c` | [...] |
 | LCD | `[...].h` / `.c` | [...] |
 
@@ -273,20 +429,40 @@ void SCH_Update(void) {
 
 #### 3.4.1 Máy trạng thái chế độ tự động
 
-| `[Chèn sơ đồ máy trạng thái chế độ tự động]` |
-| :---: |
-| *Hình 3.1: Máy trạng thái chế độ tự động* |
+![Hình 3.1: Máy trạng thái chế độ tự động](diagrams/fsm_automatic.png)
 
-| Trạng thái | Tuyến 1 | Tuyến 2 | Sự kiện | Trạng thái kế |
-| :--- | :---: | :---: | :--- | :--- |
-| `[RED1_GREEN2]` | Đỏ | Xanh | `[timeout]` | `[RED1_AMBER2]` |
-| [...] | [...] | [...] | [...] | [...] |
+*Hình 3.1: Máy trạng thái chế độ tự động ([nguồn Draw.io](diagrams/fsm_automatic.drawio))*
+
+| Trạng thái | Tuyến 1 | Tuyến 2 | Sự kiện | Trạng thái kế | Hành động |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| `AUTO_INIT` | – | – | Khởi tạo / quay về từ mode khác | `AUTO_RED1_GREEN2` | `traffic_set_both(LIGHT_RED, LIGHT_GREEN)`; đặt `SOFT_TIMER_AUTO_PHASE = time_green * 1000 ms`, `SOFT_TIMER_AUTO_1S = 1000 ms`. |
+| `AUTO_RED1_GREEN2` | Đỏ | Xanh | `SOFT_TIMER_AUTO_PHASE` hết hạn | `AUTO_RED1_AMBER2` | `traffic_set_both(LIGHT_RED, LIGHT_AMBER)`; đặt `SOFT_TIMER_AUTO_PHASE = time_amber * 1000 ms`. |
+| `AUTO_RED1_AMBER2` | Đỏ | Vàng | `SOFT_TIMER_AUTO_PHASE` hết hạn | `AUTO_GREEN1_RED2` | `traffic_set_both(LIGHT_GREEN, LIGHT_RED)`; đặt `SOFT_TIMER_AUTO_PHASE = time_green * 1000 ms`. |
+| `AUTO_GREEN1_RED2` | Xanh | Đỏ | `SOFT_TIMER_AUTO_PHASE` hết hạn | `AUTO_AMBER1_RED2` | `traffic_set_both(LIGHT_AMBER, LIGHT_RED)`; đặt `SOFT_TIMER_AUTO_PHASE = time_amber * 1000 ms`. |
+| `AUTO_AMBER1_RED2` | Vàng | Đỏ | `SOFT_TIMER_AUTO_PHASE` hết hạn | `AUTO_RED1_GREEN2` | `traffic_set_both(LIGHT_RED, LIGHT_GREEN)`; đặt `SOFT_TIMER_AUTO_PHASE = time_green * 1000 ms`. |
+| Mọi pha `AUTO_*` | Theo pha | Theo pha | `isButtonPressed(BUTTON_USER)` | `AUTO_INIT` | Reset chu trình tự động về đầu pha `AUTO_RED1_GREEN2`. |
+
+**Cách tính bộ đếm ngược (`counter_lane1`, `counter_lane2`) hiển thị LCD:**
+Từ `remaining_ms = software_timer_get_remaining_ms(SOFT_TIMER_AUTO_PHASE)`, làm tròn lên giây nguyên (`ceil(remaining_ms / 1000)`):
+- Ở `AUTO_RED1_GREEN2`: `counter_lane1 = ceil(remaining_ms / 1000) + time_amber`, `counter_lane2 = ceil(remaining_ms / 1000)`.
+- Ở `AUTO_RED1_AMBER2` và `AUTO_AMBER1_RED2`: `counter_lane1 = counter_lane2 = ceil(remaining_ms / 1000)`.
+- Ở `AUTO_GREEN1_RED2`: `counter_lane1 = ceil(remaining_ms / 1000)`, `counter_lane2 = ceil(remaining_ms / 1000) + time_amber`.
 
 #### 3.4.2 Máy trạng thái chế độ bằng tay
 
-| `[Chèn sơ đồ máy trạng thái chế độ bằng tay]` |
-| :---: |
-| *Hình 3.2: Máy trạng thái chế độ bằng tay* |
+![Hình 3.2: Máy trạng thái chế độ bằng tay](diagrams/fsm_manual.png)
+
+*Hình 3.2: Máy trạng thái chế độ bằng tay ([nguồn Draw.io](diagrams/fsm_manual.drawio))*
+
+| Trạng thái | Tuyến 1 | Tuyến 2 | Sự kiện | Trạng thái kế | Hành động / Ghi chú an toàn |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| `MAN_INIT` | – | – | Vào từ `MODE_AUTOMATIC` | `MAN_ALL_RED` / `MAN_RED1_GREEN2` / `MAN_GREEN1_RED2` | Nếu rời `AUTO` lúc đang pha Vàng hoặc không xác định thì ép vào `MAN_ALL_RED`; nếu đang `RED1_GREEN2` hoặc `GREEN1_RED2` thì giữ nguyên pha Xanh an toàn tương ứng. Reset `counter_lane1/2 = 0`. |
+| `MAN_RED1_GREEN2` | Đỏ | Xanh | `BUTTON_2` | `MAN_RED1_AMBER2` | Đưa Tuyến 2 qua pha đệm Vàng an toàn (`traffic_set_both(LIGHT_RED, LIGHT_AMBER)`), nạp `SOFT_TIMER_AUTO_PHASE = time_amber * 1000 ms`. |
+| `MAN_RED1_AMBER2` | Đỏ | Vàng | `SOFT_TIMER_AUTO_PHASE` hết hạn *(bỏ qua `BUTTON_2`)* | `MAN_GREEN1_RED2` | Hoàn tất đệm Vàng an toàn, chuyển sang `traffic_set_both(LIGHT_GREEN, LIGHT_RED)`; không cho nhấn nút nhảy cóc qua pha Vàng. |
+| `MAN_GREEN1_RED2` | Xanh | Đỏ | `BUTTON_2` | `MAN_AMBER1_RED2` | Đưa Tuyến 1 qua pha đệm Vàng an toàn (`traffic_set_both(LIGHT_AMBER, LIGHT_RED)`), nạp `SOFT_TIMER_AUTO_PHASE = time_amber * 1000 ms`. |
+| `MAN_AMBER1_RED2` | Vàng | Đỏ | `SOFT_TIMER_AUTO_PHASE` hết hạn *(bỏ qua `BUTTON_2`)* | `MAN_RED1_GREEN2` | Hoàn tất đệm Vàng an toàn, chuyển sang `traffic_set_both(LIGHT_RED, LIGHT_GREEN)`; không cho nhấn nút nhảy cóc qua pha Vàng. |
+| `MAN_BLINK_AMBER` | Nhấp nháy Vàng (2 Hz) | Nhấp nháy Vàng (2 Hz) | `BUTTON_3` (từ `MAN_CYCLE` / `MAN_ALL_RED`) / `BUTTON_3` hoặc `BUTTON_4` (tắt) / `BUTTON_2` | `MAN_BLINK_AMBER` / `MAN_ALL_RED` / `MAN_RED1_GREEN2` | Gọi `traffic_blink_start(LIGHT_AMBER)` khi vào và `traffic_blink_run(LIGHT_AMBER)` trong vòng chạy; dừng `SOFT_TIMER_BLINK` khi rời trạng thái. |
+| `MAN_ALL_RED` | Đỏ | Đỏ | `BUTTON_4` (từ `MAN_CYCLE` / `MAN_BLINK_AMBER`) / `BUTTON_3` / `BUTTON_2` | `MAN_ALL_RED` / `MAN_BLINK_AMBER` / `MAN_RED1_GREEN2` | Gọi `traffic_all_red()` và `software_timer_reset(SOFT_TIMER_BLINK)` — trạng thái dừng khẩn cấp an toàn. |
 
 #### 3.4.3 Máy trạng thái chế độ chỉnh thời gian
 

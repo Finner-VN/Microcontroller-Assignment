@@ -51,4 +51,12 @@ extern uint16_t tuning_value;
 /* Latest sensor reading from DHT20 */
 extern DHT20_Data_t dht20_data;
 
+/* Module headers (included after shared types and extern declarations) */
+#include "button.h"
+#include "sch_port.h"
+#include "scheduler.h"
+#include "software_timer.h"
+#include "timer_callback.h"
+#include "traffic_light.h"
+
 #endif /* INC_GLOBAL_H_ */

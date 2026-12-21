@@ -1,0 +1,104 @@
+<mxfile host="65bd71144e">
+    <diagram id="co3009-system-block" name="System Block Diagram">
+        <mxGraphModel dx="971" dy="382" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="620" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="sch_group" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=3;fillColor=#EDE7F6;swimlaneFillColor=#FFFFFF;strokeColor=#7E57C2;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#311B92;" value="LỚP LẬP LỊCH (SCHEDULER O(1))" vertex="1">
+                    <mxGeometry height="350" width="220" x="20" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="sch_api" parent="sch_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#B39DDB;strokeWidth=1;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;fontFamily=Helvetica;fontSize=10.5;fontColor=#1F2937;" value="&lt;b&gt;scheduler.h / .c&lt;/b&gt;&lt;hr&gt;SCH_Init()&lt;br&gt;SCH_Add_Task() – O(n)&lt;br&gt;SCH_Delete_Task() – O(n)&lt;br&gt;&lt;b&gt;SCH_Update() – O(1)&lt;/b&gt;&lt;br&gt;SCH_Dispatch_Tasks()" vertex="1">
+                    <mxGeometry height="144" width="188" x="16" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="sch_queue" parent="sch_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#B39DDB;strokeWidth=1;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;Cơ chế lập lịch&lt;/b&gt;&lt;hr&gt;• Mảng tĩnh: 40 task&lt;br&gt;• Delay tương đối (10 ms)&lt;br&gt;• Task tuần hoàn (P &amp;gt; 0)&lt;br&gt;• One-shot task (P = 0)&lt;br&gt;• Khóa PRIMASK (sch_port.h)" vertex="1">
+                    <mxGeometry height="124" width="188" x="16" y="206" as="geometry"/>
+                </mxCell>
+                <mxCell id="app_group" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=3;fillColor=#E3ECF7;swimlaneFillColor=#FFFFFF;strokeColor=#4A6FA5;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#1B365D;" value="LỚP ỨNG DỤNG (APPLICATION / FSM)" vertex="1">
+                    <mxGeometry height="130" width="560" x="380" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="app_mm" parent="app_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#90AECF;strokeWidth=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#1F2937;" value="&lt;b&gt;mode_manager&lt;/b&gt;&lt;br&gt;Điều phối 3 chế độ&lt;br&gt;và chuyển an toàn" vertex="1">
+                    <mxGeometry height="68" width="122" x="18" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="app_auto" parent="app_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#90AECF;strokeWidth=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#1F2937;" value="&lt;b&gt;fsm_automatic&lt;/b&gt;&lt;br&gt;Chu trình 4 pha&lt;br&gt;tự động &amp;amp; đếm ngược" vertex="1">
+                    <mxGeometry height="68" width="122" x="152" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="app_man" parent="app_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#90AECF;strokeWidth=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#1F2937;" value="&lt;b&gt;fsm_manual&lt;/b&gt;&lt;br&gt;Đổi pha đệm Vàng,&lt;br&gt;cảnh báo &amp;amp; ALL_RED" vertex="1">
+                    <mxGeometry height="68" width="122" x="286" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="app_tune" parent="app_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#90AECF;strokeWidth=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#1F2937;" value="&lt;b&gt;fsm_tuning&lt;/b&gt;&lt;br&gt;Chỉnh thời gian&lt;br&gt;Đỏ / Xanh / Vàng" vertex="1">
+                    <mxGeometry height="68" width="122" x="420" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="drv_group" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=3;fillColor=#E6F2E8;swimlaneFillColor=#FFFFFF;strokeColor=#5B8A68;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#1E462A;" value="LỚP DRIVER / MODULE PHỤ TRỢ (HAL ABSTRACTION)" vertex="1">
+                    <mxGeometry height="130" width="560" x="380" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="drv_timer" parent="drv_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#9DC0A7;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;software_timer&lt;/b&gt;&lt;br&gt;4 kênh timer&lt;br&gt;tick 10 ms" vertex="1">
+                    <mxGeometry height="68" width="96" x="18" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="drv_tl" parent="drv_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#9DC0A7;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;traffic_light&lt;/b&gt;&lt;br&gt;Cache + Guard&lt;br&gt;chống 2 Xanh" vertex="1">
+                    <mxGeometry height="68" width="96" x="125" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="drv_btn" parent="drv_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#9DC0A7;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;button&lt;/b&gt;&lt;br&gt;Debounce 10 ms&lt;br&gt;nhấn / nhấn giữ" vertex="1">
+                    <mxGeometry height="68" width="96" x="232" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="drv_dht" parent="drv_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#9DC0A7;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;dht20&lt;/b&gt;&lt;br&gt;Đọc 2 pha I2C&lt;br&gt;(one-shot 80 ms)" vertex="1">
+                    <mxGeometry height="68" width="96" x="339" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="drv_lcd" parent="drv_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#9DC0A7;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;lcd&lt;/b&gt;&lt;br&gt;PCF8574 I2C&lt;br&gt;lcd_update()" vertex="1">
+                    <mxGeometry height="68" width="96" x="446" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="hw_group" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=3;fillColor=#FBEFE0;swimlaneFillColor=#FFFFFF;strokeColor=#B87333;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#6B3E11;" value="LỚP PHẦN CỨNG / HAL (STM32F103RB – XNUCLEO-F103RB)" vertex="1">
+                    <mxGeometry height="130" width="560" x="380" y="460" as="geometry"/>
+                </mxCell>
+                <mxCell id="hw_tim2" parent="hw_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#D9B38C;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;TIM2 (Timer Tick)&lt;/b&gt;&lt;br&gt;f_TIM = 64 MHz&lt;br&gt;PSC = 6399, ARR = 99&lt;br&gt;Ngắt chu kỳ 10 ms" vertex="1">
+                    <mxGeometry height="68" width="166" x="18" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="hw_gpio" parent="hw_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#D9B38C;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;GPIO (Digital I/O)&lt;/b&gt;&lt;br&gt;D3–D6: Đèn (PB3–PB5, PB10)&lt;br&gt;D7–D10, PC13: 5 nút nhấn&lt;br&gt;PA5: LED LD2" vertex="1">
+                    <mxGeometry height="68" width="166" x="197" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="hw_i2c" parent="hw_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#D9B38C;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;I2C1 (Remap, 100 kHz)&lt;/b&gt;&lt;br&gt;PB8 (SCL) / PB9 (SDA)&lt;br&gt;Khe Grove I2C:&lt;br&gt;DHT20 &amp;amp; LCD PCF8574" vertex="1">
+                    <mxGeometry height="68" width="166" x="376" y="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="glb_group" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=38;rounded=1;arcSize=3;fillColor=#FDF4DC;swimlaneFillColor=#FFFFFF;strokeColor=#B0892A;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#5C450D;" value="TRẠNG THÁI DÙNG CHUNG&#xa;(global.h / global.c)" vertex="1">
+                    <mxGeometry height="350" width="200" x="1080" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="glb_vars" parent="glb_group" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#E0CB8D;strokeWidth=1;align=left;spacingLeft=10;spacingRight=8;verticalAlign=middle;fontFamily=Helvetica;fontSize=10;fontColor=#1F2937;" value="&lt;b&gt;Shared Contract&lt;/b&gt;&lt;hr&gt;• &lt;b&gt;system_mode&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;(AUTO / MAN / TUNING)&lt;br&gt;&lt;br&gt;• &lt;b&gt;lane1_state, lane2_state&lt;/b&gt;&lt;br&gt;• &lt;b&gt;counter_lane1, counter_lane2&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;time_red, time_green,&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;time_amber&lt;/b&gt; (R = G + A)&lt;br&gt;&lt;br&gt;• &lt;b&gt;tuning_target, tuning_value&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;dht20_data&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;(temp, hum, valid)" vertex="1">
+                    <mxGeometry height="276" width="170" x="15" y="54" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend_group" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=28;rounded=1;arcSize=3;fillColor=#ECEFF1;swimlaneFillColor=#FFFFFF;strokeColor=#78909C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;fontColor=#263238;" value="CHÚ THÍCH LUỒNG" vertex="1">
+                    <mxGeometry height="130" width="200" x="1080" y="460" as="geometry">
+                        <mxRectangle height="30" width="140" x="1080" y="460" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="leg_text" parent="legend_group" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=10;fontFamily=Helvetica;fontSize=10;fontColor=#374151;lineHeight=1.7;" value="&lt;font color=&quot;#5E35B1&quot;&gt;&lt;b&gt;━━▶&lt;/b&gt;&lt;/font&gt; Điều phối task (Scheduler)&lt;br&gt;&lt;font color=&quot;#C05621&quot;&gt;&lt;b&gt;╌╌▶&lt;/b&gt;&lt;/font&gt; Ngắt tick phần cứng (ISR)&lt;br&gt;&lt;font color=&quot;#1E5AA8&quot;&gt;&lt;b&gt;━━▶&lt;/b&gt;&lt;/font&gt; Gọi API lớp dưới&lt;br&gt;&lt;font color=&quot;#9A6700&quot;&gt;&lt;b&gt;◀━━▶&lt;/b&gt;&lt;/font&gt; Đọc / ghi biến dùng chung" vertex="1">
+                    <mxGeometry height="88" width="180" x="10" y="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_isr" edge="1" parent="1" source="hw_tim2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C05621;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#9C4221;labelBackgroundColor=#FFFFFF;spacing=4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="sch_group" value="TIM2 ISR (10 ms) → SCH_Update()">
+                    <mxGeometry relative="1" x="-0.2" y="14" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="130" y="540"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_sch_app" edge="1" parent="1" source="sch_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#5E35B1;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#311B92;labelBackgroundColor=#FFFFFF;spacing=4;exitX=1;exitY=0.186;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="app_group" value="Dispatch fsm_run&#xa;(10–20 ms)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_sch_drv" edge="1" parent="1" source="sch_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#5E35B1;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#311B92;labelBackgroundColor=#FFFFFF;spacing=4;exitX=1;exitY=0.814;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="drv_group" value="timer/button (10 ms)&#xa;lcd, dht20 (+one-shot)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_app_drv" edge="1" parent="1" source="app_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1E5AA8;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#1B365D;labelBackgroundColor=#FFFFFF;spacing=4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="drv_group" value="Chỉ gọi API Driver (KHÔNG gọi HAL_*)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_drv_hw" edge="1" parent="1" source="drv_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1E5AA8;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#1B365D;labelBackgroundColor=#FFFFFF;spacing=4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="hw_group" value="Gọi STM32 HAL (HAL_GPIO / HAL_I2C)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_app_glb" edge="1" parent="1" source="app_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9A6700;strokeWidth=2;startArrow=block;startFill=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#5C450D;labelBackgroundColor=#FFFFFF;spacing=4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.186;entryDx=0;entryDy=0;" target="glb_group" value="Đọc / ghi state&#xa;dùng chung">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_drv_glb" edge="1" parent="1" source="drv_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9A6700;strokeWidth=2;startArrow=block;startFill=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#5C450D;labelBackgroundColor=#FFFFFF;spacing=4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.814;entryDx=0;entryDy=0;" target="glb_group" value="lcd_update, dht20&#xa;&amp;amp; traffic_light">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
