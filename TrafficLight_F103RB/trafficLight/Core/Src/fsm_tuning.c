@@ -52,6 +52,13 @@ void fsm_tuning_enter(void)
     tuning_status = TUNING_STATUS_IDLE;
 }
 
+/*
+ * TODO (review): Refactor to match fsm_automatic.c / fsm_manual.c / LAB_3 style:
+ *   - Add TuningState_t (TUNE_RED, TUNE_GREEN, TUNE_AMBER) + fsm_tuning_get_state().
+ *   - Put switch (tuning_state) at the outermost level and write explicit
+ *     state transitions in each case (remove get_draft_ptr() pointer indirection).
+ *   - Move #include "global.h" from fsm_tuning.h into fsm_tuning.c and use Tabs.
+ */
 void fsm_tuning_run(void)
 {
     uint16_t *val = get_draft_ptr(tuning_target);
@@ -95,6 +102,11 @@ void fsm_tuning_run(void)
     }
 }
 
+/*
+ * TODO (review): When draft values violate R == G + A, tuning_status is set
+ * to TUNING_STATUS_INVALID, but mode_manager switches straight back to
+ * MODE_AUTOMATIC and lcd_update() does not show a warning yet.
+ */
 void fsm_tuning_exit(uint8_t confirm)
 {
     software_timer_reset(SOFT_TIMER_BLINK);

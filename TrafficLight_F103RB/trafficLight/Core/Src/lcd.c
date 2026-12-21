@@ -134,6 +134,12 @@ void lcd_print_float(float val, uint8_t decimals)
     lcd_print_str(buf);
 }
 
+/*
+ * Pad/truncate a string to exactly 16 columns and overwrite the whole row.
+ * Replaces lcd_clear() (which calls HAL_Delay(2)) inside lcd_update() so
+ * mode changes stay clean without blocking the 10 ms scheduler tick.
+ * lcd_clear() is kept solely for lcd_init() before the scheduler starts.
+ */
 static void lcd_print_line16(uint8_t row, const char *str)
 {
     char padded[17];
