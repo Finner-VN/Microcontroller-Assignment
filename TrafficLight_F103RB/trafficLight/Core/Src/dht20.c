@@ -8,7 +8,6 @@
 #include "dht20.h"
 
 static I2C_HandleTypeDef *dht20_hi2c = NULL;
-static DHT20_Data_t dht20_data = {0.0f, 0.0f, 0U};
 static uint8_t dht20_busy = 0U;
 
 void dht20_init(I2C_HandleTypeDef *hi2c)
@@ -16,7 +15,7 @@ void dht20_init(I2C_HandleTypeDef *hi2c)
     uint8_t status = 0;
     dht20_hi2c = hi2c;
     dht20_busy = 0U;
-    dht20_data.valid = 0U;
+    dht20_data.valid = false;
 
     if (dht20_hi2c == NULL) {
         return;
@@ -72,7 +71,7 @@ uint8_t dht20_read_result(void)
 
     dht20_data.humidity = ((float)raw_hum * 100.0f) / 1048576.0f;
     dht20_data.temperature = (((float)raw_temp * 200.0f) / 1048576.0f) - 50.0f;
-    dht20_data.valid = 1U;
+    dht20_data.valid = true;
     dht20_busy = 0U;
 
     return 1U;

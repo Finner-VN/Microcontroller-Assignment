@@ -1,7 +1,7 @@
 /*
  * lcd.h
  *
- *  I2C LCD (PCF8574 16x2) driver.
+ *  I2C LCD (PCF8574 16x2) driver and centralized lcd_update() task.
  */
 
 #ifndef INC_LCD_H_
@@ -20,5 +20,6 @@ void lcd_set_cursor(uint8_t row, uint8_t col);
 void lcd_print_str(const char *str);
 void lcd_print_int(int32_t val);
 void lcd_print_float(float val, uint8_t decimals);
+void lcd_update(void);
 
 #endif /* INC_LCD_H_ */
