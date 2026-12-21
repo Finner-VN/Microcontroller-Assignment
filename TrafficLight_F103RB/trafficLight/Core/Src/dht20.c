@@ -82,6 +82,21 @@ uint8_t dht20_is_busy(void)
     return dht20_busy;
 }
 
+void dht20_task_read(void)
+{
+    (void)dht20_read_result();
+}
+
+void dht20_task_trigger(void)
+{
+    if (dht20_trigger_measurement() != 0U) {
+        /* 8 ticks * 10 ms = 80 ms one-shot conversion wait */
+        if (SCH_Add_Task(dht20_task_read, 8U, 0U) == NO_TASK_ID) {
+            dht20_busy = 0U;
+        }
+    }
+}
+
 DHT20_Data_t dht20_get_data(void)
 {
     return dht20_data;

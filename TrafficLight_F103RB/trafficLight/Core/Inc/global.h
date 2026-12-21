@@ -61,5 +61,8 @@ extern DHT20_Data_t dht20_data;
 #include "fsm_automatic.h"
 #include "fsm_manual.h"
 #include "mode_manager.h"
+#include "dht20.h"
+#include "lcd.h"
+#include "fsm_tuning.h"
 
 #endif /* INC_GLOBAL_H_ */

@@ -100,12 +100,16 @@ int main(void)
   button_init();
   traffic_init();
   software_timer_init();
+  dht20_init(&hi2c1);
+  lcd_init(&hi2c1);
   mode_manager_init();
   SCH_Init();
-  /* TIM2 tick = 10 ms, so PERIOD = 1 means every 10 ms. */
+  /* TIM2 tick = 10 ms; stagger I2C tasks so lcd_update and dht20 never collide. */
   SCH_Add_Task(software_timer_run, 0U, 1U);
   SCH_Add_Task(button_reading, 0U, 1U);
   SCH_Add_Task(mode_manager_run, 0U, 1U);
+  SCH_Add_Task(lcd_update, 5U, 20U);
+  SCH_Add_Task(dht20_task_trigger, 10U, 200U);
   /* Start TIM2 only after all software modules and tasks are ready. */
   if (HAL_TIM_Base_Start_IT(&htim2) != HAL_OK) {
     Error_Handler();

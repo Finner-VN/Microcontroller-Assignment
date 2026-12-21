@@ -13,7 +13,6 @@
 #define LCD_BACKLIGHT_BIT   0x08U
 
 static I2C_HandleTypeDef *lcd_hi2c = NULL;
-static SystemMode_t last_rendered_mode = (SystemMode_t)0xFFU;
 
 static void lcd_write_nibble(uint8_t nibble, uint8_t mode)
 {
@@ -64,7 +63,6 @@ static const char *state_to_str3(TrafficState_t state)
 void lcd_init(I2C_HandleTypeDef *hi2c)
 {
     lcd_hi2c = hi2c;
-    last_rendered_mode = (SystemMode_t)0xFFU;
     if (lcd_hi2c == NULL) {
         return;
     }
@@ -136,6 +134,27 @@ void lcd_print_float(float val, uint8_t decimals)
     lcd_print_str(buf);
 }
 
+static void lcd_print_line16(uint8_t row, const char *str)
+{
+    char padded[17];
+    uint8_t i = 0U;
+
+    if (str != NULL) {
+        while (i < 16U && str[i] != '\0') {
+            padded[i] = str[i];
+            i++;
+        }
+    }
+    while (i < 16U) {
+        padded[i] = ' ';
+        i++;
+    }
+    padded[16] = '\0';
+
+    lcd_set_cursor(row, 0U);
+    lcd_print_str(padded);
+}
+
 void lcd_update(void)
 {
     if (lcd_hi2c == NULL) {
@@ -145,11 +164,6 @@ void lcd_update(void)
     char line0[17];
     char line1[17];
 
-    if (system_mode != last_rendered_mode) {
-        lcd_clear();
-        last_rendered_mode = system_mode;
-    }
-
     switch (system_mode) {
         case MODE_AUTOMATIC:
             snprintf(line0, sizeof(line0), "AUTO 1:%c%02u 2:%c%02u",
@@ -158,34 +172,32 @@ void lcd_update(void)
             break;
 
         case MODE_MANUAL:
-            snprintf(line0, sizeof(line0), "MAN 1:%s 2:%s ",
+            snprintf(line0, sizeof(line0), "MAN 1:%s 2:%s",
                      state_to_str3(lane1_state),
                      state_to_str3(lane2_state));
             break;
 
         case MODE_TUNING:
-            snprintf(line0, sizeof(line0), "TUNE:%s  V:%02us ",
+            snprintf(line0, sizeof(line0), "TUNE:%s  V:%02us",
                      state_to_str3(tuning_target),
                      (unsigned)(tuning_value % 100U));
             break;
 
         default:
-            snprintf(line0, sizeof(line0), "MODE: UNKNOWN   ");
+            snprintf(line0, sizeof(line0), "MODE: UNKNOWN");
             break;
     }
 
     if (dht20_data.valid) {
         int t10 = (int)(dht20_data.temperature * 10.0f + 0.5f);
         int h10 = (int)(dht20_data.humidity * 10.0f + 0.5f);
-        snprintf(line1, sizeof(line1), "T:%2d.%1dC H:%2d.%1d%% ",
+        snprintf(line1, sizeof(line1), "T:%2d.%1dC H:%2d.%1d%%",
                  t10 / 10, (t10 < 0 ? -(t10 % 10) : (t10 % 10)),
                  h10 / 10, (h10 < 0 ? -(h10 % 10) : (h10 % 10)));
     } else {
         snprintf(line1, sizeof(line1), "DHT20: READING..");
     }
 
-    lcd_set_cursor(0U, 0U);
-    lcd_print_str(line0);
-    lcd_set_cursor(1U, 0U);
-    lcd_print_str(line1);
+    lcd_print_line16(0U, line0);
+    lcd_print_line16(1U, line1);
 }
