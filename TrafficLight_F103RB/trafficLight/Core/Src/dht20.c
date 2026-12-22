@@ -8,18 +8,25 @@
 #include "dht20.h"
 
 static I2C_HandleTypeDef *dht20_hi2c = NULL;
+static uint8_t dht20_present = 0U;
 static uint8_t dht20_busy = 0U;
 
 void dht20_init(I2C_HandleTypeDef *hi2c)
 {
     uint8_t status = 0;
     dht20_hi2c = hi2c;
+    dht20_present = 0U;
     dht20_busy = 0U;
     dht20_data.valid = false;
 
     if (dht20_hi2c == NULL) {
         return;
     }
+
+    if (HAL_I2C_IsDeviceReady(dht20_hi2c, DHT20_I2C_ADDR, 1U, DHT20_I2C_TIMEOUT_MS) != HAL_OK) {
+        return;
+    }
+    dht20_present = 1U;
 
     HAL_Delay(100);
     uint8_t cmd = 0x71U;
@@ -29,7 +36,7 @@ void dht20_init(I2C_HandleTypeDef *hi2c)
 
 uint8_t dht20_trigger_measurement(void)
 {
-    if (dht20_hi2c == NULL || dht20_busy) {
+    if (dht20_hi2c == NULL || dht20_present == 0U || dht20_busy) {
         return 0U;
     }
 

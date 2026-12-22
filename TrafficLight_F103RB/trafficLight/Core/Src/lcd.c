@@ -6,6 +6,7 @@
 
 #include "lcd.h"
 #include "global.h"
+#include "fsm_tuning.h"
 #include <stdio.h>
 
 #define LCD_RS_BIT          0x01U
@@ -13,10 +14,12 @@
 #define LCD_BACKLIGHT_BIT   0x08U
 
 static I2C_HandleTypeDef *lcd_hi2c = NULL;
+static uint16_t lcd_addr = LCD_I2C_ADDR;
+static uint8_t lcd_present = 0U;
 
 static void lcd_write_nibble(uint8_t nibble, uint8_t mode)
 {
-    if (lcd_hi2c == NULL) {
+    if (lcd_hi2c == NULL || lcd_present == 0U) {
         return;
     }
 
@@ -25,7 +28,7 @@ static void lcd_write_nibble(uint8_t nibble, uint8_t mode)
         (uint8_t)(data | LCD_EN_BIT),
         (uint8_t)(data & ~LCD_EN_BIT)
     };
-    HAL_I2C_Master_Transmit(lcd_hi2c, LCD_I2C_ADDR, seq, 2, LCD_I2C_TIMEOUT_MS);
+    HAL_I2C_Master_Transmit(lcd_hi2c, lcd_addr, seq, 2, LCD_I2C_TIMEOUT_MS);
 }
 
 static void lcd_send_cmd(uint8_t cmd)
@@ -63,11 +66,32 @@ static const char *state_to_str3(TrafficState_t state)
 void lcd_init(I2C_HandleTypeDef *hi2c)
 {
     lcd_hi2c = hi2c;
+    lcd_present = 0U;
     if (lcd_hi2c == NULL) {
         return;
     }
 
-    HAL_Delay(50);
+    HAL_Delay(100);
+    for (uint8_t addr = 0x20U; addr <= 0x27U; addr++) {
+        if (HAL_I2C_IsDeviceReady(lcd_hi2c, (uint16_t)(addr << 1), 1U, LCD_I2C_TIMEOUT_MS) == HAL_OK) {
+            lcd_addr = (uint16_t)(addr << 1);
+            lcd_present = 1U;
+            break;
+        }
+    }
+    if (lcd_present == 0U) {
+        for (uint8_t addr = 0x39U; addr <= 0x3FU; addr++) {
+            if (HAL_I2C_IsDeviceReady(lcd_hi2c, (uint16_t)(addr << 1), 1U, LCD_I2C_TIMEOUT_MS) == HAL_OK) {
+                lcd_addr = (uint16_t)(addr << 1);
+                lcd_present = 1U;
+                break;
+            }
+        }
+    }
+    if (lcd_present == 0U) {
+        return;
+    }
+
     lcd_write_nibble(0x30U, 0x00U);
     HAL_Delay(5);
     lcd_write_nibble(0x30U, 0x00U);
@@ -163,7 +187,7 @@ static void lcd_print_line16(uint8_t row, const char *str)
 
 void lcd_update(void)
 {
-    if (lcd_hi2c == NULL) {
+    if (lcd_hi2c == NULL || lcd_present == 0U) {
         return;
     }
 
@@ -194,14 +218,28 @@ void lcd_update(void)
             break;
     }
 
-    if (dht20_data.valid) {
-        int t10 = (int)(dht20_data.temperature * 10.0f + 0.5f);
-        int h10 = (int)(dht20_data.humidity * 10.0f + 0.5f);
-        snprintf(line1, sizeof(line1), "T:%2d.%1dC H:%2d.%1d%%",
-                 t10 / 10, (t10 < 0 ? -(t10 % 10) : (t10 % 10)),
-                 h10 / 10, (h10 < 0 ? -(h10 % 10) : (h10 % 10)));
+    static uint8_t err_ticks = 0U;
+
+    if (fsm_tuning_get_status() == TUNING_STATUS_INVALID) {
+        if (err_ticks == 0U) {
+            err_ticks = 6U;
+        }
+        snprintf(line1, sizeof(line1), "ERR: R!=G+A!");
+        err_ticks--;
+        if (err_ticks == 0U) {
+            fsm_tuning_clear_status();
+        }
     } else {
-        snprintf(line1, sizeof(line1), "DHT20: READING..");
+        err_ticks = 0U;
+        if (dht20_data.valid) {
+            int t10 = (int)(dht20_data.temperature * 10.0f + 0.5f);
+            int h10 = (int)(dht20_data.humidity * 10.0f + 0.5f);
+            snprintf(line1, sizeof(line1), "T:%2d.%1dC H:%2d.%1d%%",
+                     t10 / 10, (t10 < 0 ? -(t10 % 10) : (t10 % 10)),
+                     h10 / 10, (h10 < 0 ? -(h10 % 10) : (h10 % 10)));
+        } else {
+            snprintf(line1, sizeof(line1), "DHT20: READING..");
+        }
     }
 
     lcd_print_line16(0U, line0);
