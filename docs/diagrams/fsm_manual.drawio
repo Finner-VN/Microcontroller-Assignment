@@ -1,74 +1,74 @@
-<mxfile host="app.diagrams.net" modified="2026-12-23T04:47:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-23T11:58:00.000Z" agent="Antigravity" version="24.7.17" type="device">
   <diagram id="co3009-fsm-manual" name="FSM Manual">
     <mxGraphModel dx="1480" dy="780" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="660" math="0" shadow="0" background="#FFFFFF">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <mxCell id="init_dot" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1F2937;strokeColor=#1F2937;" vertex="1" parent="1">
+        <mxCell id="init_dot" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#111827;strokeColor=#111827;" vertex="1" parent="1">
           <mxGeometry x="40" y="44" width="28" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="man_init" value="&lt;b&gt;MAN_INIT&lt;/b&gt;&lt;br&gt;Reset counter = 0" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.45;" vertex="1" parent="1">
+        <mxCell id="man_init" value="&lt;b&gt;MAN_INIT&lt;/b&gt;&lt;br&gt;Reset counter = 0" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F3F4F6;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="1">
           <mxGeometry x="120" y="22" width="260" height="72" as="geometry" />
         </mxCell>
 
-        <mxCell id="man_cycle" value="MAN_CYCLE (đệm Vàng an toàn)" style="swimlane;whiteSpace=wrap;html=1;startSize=40;rounded=1;arcSize=3;fillColor=#E3ECF7;swimlaneFillColor=#FFFFFF;strokeColor=#4A6FA5;strokeWidth=1.5;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#1B365D;" vertex="1" parent="1">
+        <mxCell id="man_cycle" value="MAN_CYCLE (đệm Vàng an toàn)" style="swimlane;whiteSpace=wrap;html=1;startSize=40;rounded=1;arcSize=3;fillColor=#E5E7EB;swimlaneFillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
           <mxGeometry x="40" y="170" width="820" height="460" as="geometry" />
         </mxCell>
 
-        <mxCell id="s_r1g2" value="&lt;b&gt;MAN_RED1_GREEN2&lt;/b&gt;&lt;hr&gt;T1: &lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;ĐỎ&lt;/b&gt;&lt;/font&gt; | T2: &lt;font color=&quot;#15803D&quot;&gt;&lt;b&gt;XANH&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#4A6FA5;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.5;" vertex="1" parent="man_cycle">
+        <mxCell id="s_r1a2" value="&lt;b&gt;MAN_RED1_AMBER2&lt;/b&gt;&lt;hr&gt;T1: &lt;b&gt;ĐỎ&lt;/b&gt; | T2: &lt;b&gt;VÀNG&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;(bỏ qua BUTTON_2)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="man_cycle">
           <mxGeometry x="44" y="68" width="270" height="106" as="geometry" />
         </mxCell>
 
-        <mxCell id="s_r1a2" value="&lt;b&gt;MAN_RED1_AMBER2&lt;/b&gt;&lt;hr&gt;T1: &lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;ĐỎ&lt;/b&gt;&lt;/font&gt; | T2: &lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;VÀNG&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:11px&quot;&gt;(bỏ qua BUTTON_2)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFBEB;strokeColor=#B45309;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.45;" vertex="1" parent="man_cycle">
+        <mxCell id="s_r1g2" value="&lt;b&gt;MAN_RED1_GREEN2&lt;/b&gt;&lt;hr&gt;T1: &lt;b&gt;ĐỎ&lt;/b&gt; | T2: &lt;b&gt;XANH&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.5;" vertex="1" parent="man_cycle">
           <mxGeometry x="506" y="68" width="270" height="106" as="geometry" />
         </mxCell>
 
-        <mxCell id="s_g1r2" value="&lt;b&gt;MAN_GREEN1_RED2&lt;/b&gt;&lt;hr&gt;T1: &lt;font color=&quot;#15803D&quot;&gt;&lt;b&gt;XANH&lt;/b&gt;&lt;/font&gt; | T2: &lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;ĐỎ&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#4A6FA5;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.5;" vertex="1" parent="man_cycle">
-          <mxGeometry x="506" y="312" width="270" height="106" as="geometry" />
-        </mxCell>
-
-        <mxCell id="s_a1r2" value="&lt;b&gt;MAN_AMBER1_RED2&lt;/b&gt;&lt;hr&gt;T1: &lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;VÀNG&lt;/b&gt;&lt;/font&gt; | T2: &lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;ĐỎ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:11px&quot;&gt;(bỏ qua BUTTON_2)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFBEB;strokeColor=#B45309;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.45;" vertex="1" parent="man_cycle">
+        <mxCell id="s_g1r2" value="&lt;b&gt;MAN_GREEN1_RED2&lt;/b&gt;&lt;hr&gt;T1: &lt;b&gt;XANH&lt;/b&gt; | T2: &lt;b&gt;ĐỎ&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.5;" vertex="1" parent="man_cycle">
           <mxGeometry x="44" y="312" width="270" height="106" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_r1g2_r1a2" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1E5AA8;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#1B365D;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_r1g2" target="s_r1a2">
+        <mxCell id="s_a1r2" value="&lt;b&gt;MAN_AMBER1_RED2&lt;/b&gt;&lt;hr&gt;T1: &lt;b&gt;VÀNG&lt;/b&gt; | T2: &lt;b&gt;ĐỎ&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;(bỏ qua BUTTON_2)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="man_cycle">
+          <mxGeometry x="506" y="312" width="270" height="106" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_r1g2_r1a2" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_r1g2" target="s_r1a2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_r1a2_g1r2" value="AUTO_PHASE&#xa;(time_amber)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C05621;strokeWidth=2.2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#9C4221;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_r1a2" target="s_g1r2">
+        <mxCell id="e_r1a2_g1r2" value="AUTO_PHASE&#xa;(time_amber)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_r1a2" target="s_g1r2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_g1r2_a1r2" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1E5AA8;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#1B365D;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_g1r2" target="s_a1r2">
+        <mxCell id="e_g1r2_a1r2" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_g1r2" target="s_a1r2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_a1r2_r1g2" value="AUTO_PHASE&#xa;(time_amber)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C05621;strokeWidth=2.2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#9C4221;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_a1r2" target="s_r1g2">
+        <mxCell id="e_a1r2_r1g2" value="AUTO_PHASE&#xa;(time_amber)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="man_cycle" source="s_a1r2" target="s_r1g2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="man_all_red" value="&lt;b&gt;MAN_ALL_RED&lt;/b&gt;&lt;hr&gt;T1: &lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;ĐỎ&lt;/b&gt;&lt;/font&gt; | T2: &lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;ĐỎ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Dừng khẩn cấp" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FEF2F2;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.45;" vertex="1" parent="1">
+        <mxCell id="man_all_red" value="&lt;b&gt;MAN_ALL_RED&lt;/b&gt;&lt;hr&gt;T1: &lt;b&gt;ĐỎ&lt;/b&gt; | T2: &lt;b&gt;ĐỎ&lt;/b&gt;&lt;br&gt;Dừng khẩn cấp" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F3F4F6;strokeColor=#1F2937;strokeWidth=2.2;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="1">
           <mxGeometry x="1040" y="170" width="290" height="116" as="geometry" />
         </mxCell>
 
-        <mxCell id="man_blink_amber" value="&lt;b&gt;MAN_BLINK_AMBER&lt;/b&gt;&lt;hr&gt;Nháy &lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;VÀNG&lt;/b&gt;&lt;/font&gt; 2 Hz&lt;br&gt;Cảnh báo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#FFFBEB;strokeColor=#B45309;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#1F2937;lineHeight=1.45;" vertex="1" parent="1">
+        <mxCell id="man_blink_amber" value="&lt;b&gt;MAN_BLINK_AMBER&lt;/b&gt;&lt;hr&gt;Nháy &lt;b&gt;VÀNG&lt;/b&gt; 2 Hz&lt;br&gt;Cảnh báo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="1">
           <mxGeometry x="1040" y="354" width="290" height="116" as="geometry" />
         </mxCell>
 
-        <mxCell id="legend_group" value="CHÚ THÍCH" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=3;fillColor=#ECEFF1;swimlaneFillColor=#FFFFFF;strokeColor=#78909C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#263238;" vertex="1" parent="1">
+        <mxCell id="legend_group" value="CHÚ THÍCH" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=3;fillColor=#F3F4F6;swimlaneFillColor=#FFFFFF;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
           <mxGeometry x="1040" y="496" width="290" height="134" as="geometry" />
         </mxCell>
-        <mxCell id="leg_text" value="&lt;font color=&quot;#1E5AA8&quot;&gt;&lt;b&gt;━━▶&lt;/b&gt;&lt;/font&gt; Chuyển pha (BUTTON_2)&lt;br&gt;&lt;font color=&quot;#C05621&quot;&gt;&lt;b&gt;╌╌▶&lt;/b&gt;&lt;/font&gt; Hết đệm Vàng (time_amber)&lt;br&gt;&lt;font color=&quot;#B91C1C&quot;&gt;&lt;b&gt;━━▶&lt;/b&gt;&lt;/font&gt; Dừng khẩn cấp (BUTTON_4)&lt;br&gt;&lt;font color=&quot;#B45309&quot;&gt;&lt;b&gt;━━▶&lt;/b&gt;&lt;/font&gt; Nháy Vàng 2 Hz (BUTTON_3)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=12;fontFamily=Helvetica;fontSize=11.5;fontColor=#374151;lineHeight=1.6;" vertex="1" parent="legend_group">
+        <mxCell id="leg_text" value="&lt;b&gt;━━▶&lt;/b&gt; Chuyển pha (BUTTON_2)&lt;br&gt;&lt;b&gt;╌╌▶&lt;/b&gt; Hết đệm Vàng (time_amber)&lt;br&gt;&lt;b&gt;▬▬▶&lt;/b&gt; Dừng khẩn cấp (BUTTON_4)&lt;br&gt;&lt;b&gt;━·━▶&lt;/b&gt; Nháy Vàng 2 Hz (BUTTON_3)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=12;fontFamily=Helvetica;fontSize=11.5;fontColor=#1F2937;lineHeight=1.6;" vertex="1" parent="legend_group">
           <mxGeometry x="6" y="34" width="278" height="94" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_start" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="init_dot" target="man_init">
+        <mxCell id="e_start" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#111827;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="init_dot" target="man_init">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_init_cycle" value="từ pha Xanh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;spacing=5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.256;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_init" target="man_cycle">
+        <mxCell id="e_init_cycle" value="từ pha Xanh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.256;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_init" target="man_cycle">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_init_red" value="từ pha Vàng / mặc định" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B91C1C;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_init" target="man_all_red">
+        <mxCell id="e_init_red" value="từ pha Vàng / mặc định" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_init" target="man_all_red">
           <mxGeometry x="-0.2" relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1185" y="58" />
@@ -77,27 +77,33 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="e_cycle_red" value="BUTTON_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B91C1C;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.087;exitDx=0;exitDy=0;entryX=0;entryY=0.345;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_cycle" target="man_all_red">
+        <mxCell id="e_cycle_red" value="BUTTON_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#111827;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.125;exitDx=0;exitDy=0;entryX=0;entryY=0.496;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_cycle" target="man_all_red">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_red_cycle" value="BUTTON_2 → R1G2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1E5AA8;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#1B365D;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0;exitY=0.733;exitDx=0;exitDy=0;entryX=1;entryY=0.185;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_all_red" target="man_cycle">
+        <mxCell id="e_red_cycle" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0;exitY=0.819;exitDx=0;exitDy=0;entryX=1;entryY=0.255;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_all_red" target="s_r1g2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_cycle_blink" value="BUTTON_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B45309;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#78350F;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.487;exitDx=0;exitDy=0;entryX=0;entryY=0.345;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_cycle" target="man_blink_amber">
+        <mxCell id="e_blink_cycle" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=1;entryY=0.755;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_blink_amber" target="s_r1g2">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="383" />
+              <mxPoint x="930" y="318" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_cycle_blink" value="BUTTON_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;dashPattern=10 3 2 3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.565;exitDx=0;exitDy=0;entryX=0;entryY=0.655;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_cycle" target="man_blink_amber">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_blink_cycle" value="BUTTON_2 → R1G2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1E5AA8;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#1B365D;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0;exitY=0.733;exitDx=0;exitDy=0;entryX=1;entryY=0.585;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_blink_amber" target="man_cycle">
+        <mxCell id="e_red_blink" value="BUTTON_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;dashPattern=10 3 2 3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=5;exitX=0.28;exitY=1;exitDx=0;exitDy=0;entryX=0.28;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_all_red" target="man_blink_amber">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e_red_blink" value="BUTTON_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B45309;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#78350F;labelBackgroundColor=#FFFFFF;spacing=5;exitX=0.28;exitY=1;exitDx=0;exitDy=0;entryX=0.28;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_all_red" target="man_blink_amber">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_blink_red" value="BTN_3 / BTN_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B91C1C;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;spacing=5;exitX=0.72;exitY=0;exitDx=0;exitDy=0;entryX=0.72;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_blink_amber" target="man_all_red">
+        <mxCell id="e_blink_red" value="BUTTON_3&#xa;/ BUTTON_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#111827;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=5;exitX=0.72;exitY=0;exitDx=0;exitDy=0;entryX=0.72;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="man_blink_amber" target="man_all_red">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

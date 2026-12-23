@@ -2,7 +2,7 @@
  * mode_manager.c
  *
  * Top-level dispatcher coordinating MODE_AUTOMATIC, MODE_MANUAL, and MODE_TUNING
- * with a single outermost switch-case matching LAB_3 FSM style.
+ * using a single outermost switch-case.
  * Hardware-independent: no HAL_* calls.
  */
 

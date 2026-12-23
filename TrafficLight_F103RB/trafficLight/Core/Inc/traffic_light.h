@@ -32,7 +32,7 @@
 #define TRAFFIC_CODE_AMBER_A  GPIO_PIN_RESET
 #define TRAFFIC_CODE_AMBER_B  GPIO_PIN_SET
 
-/* Blink toggle period: 250 ms ON + 250 ms OFF = 2 Hz (matches LAB_3). */
+/* Blink toggle period: 250 ms ON + 250 ms OFF = 2 Hz. */
 #define TRAFFIC_BLINK_PERIOD_MS 250U
 
 typedef enum {
