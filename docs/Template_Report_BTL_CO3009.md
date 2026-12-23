@@ -220,7 +220,11 @@ Trong toàn bộ hệ thống, giao diện LCD được cập nhật tập trung
 | Nút nhấn 3, 4 | D9, D10 | PC7, PB6 | Input, No Pull (`GPIO_NOPULL`) | `BTN_3`, `BTN_4` |
 | LED trên mạch | – | PA5 | Output Push-Pull (PC9 không sử dụng) | `LD2 [Green Led]` |
 | Nút USER | – | PC13 | Input / EXTI Rising (`GPIO_MODE_IT_RISING`, `GPIO_NOPULL`) | `B1 [Blue PushButton]` |
-| DHT20, LCD (I2C) | Khe I2C | PB8 (SCL), PB9 (SDA) | I2C1 (100 kHz, Remap) | DHT20: `0x38`; LCD: tự dò `0x20–0x27` / `0x39–0x3F` (mặc định `0x27`) |
+| DHT20, LCD (I2C) | Khe I2C | PB8 (SCL), PB9 (SDA) | I2C1 (100 kHz, Remap, AF Open-Drain) | DHT20: `0x38`; LCD: tự dò `0x20–0x27` / `0x39–0x3F` (mặc định `0x27`) |
+
+> *Cấu hình GPIO:*
+> - **`BTN_1..4` & `B1` (`PC13`)** dùng `GPIO_NOPULL` do trên board Nucleo-F103RB và các module nút nhấn rời đã có sẵn điện trở kéo lên ngoài (không bị thả nổi); phần mềm vẫn quét mức chân định kỳ mỗi 10 ms trong `button.c`.
+> - **`I2C1` (`PB8/PB9`)** được cấu hình `GPIO_MODE_AF_OD` (Alternate Function Open-Drain) trong `HAL_I2C_MspInit()` (`stm32f1xx_hal_msp.c`) để dùng chung bus I2C với DHT20 và LCD.
 
 Bảng tổ hợp 2 tín hiệu điều khiển mỗi module đèn giao thông đã kiểm chứng thực tế trên mạch (khai báo trong `traffic_light.h`):
 
