@@ -640,7 +640,7 @@ Microcontroller-Assignment/
    - `BUTTON_USER` (`PC13`): xác nhận lưu (chỉ áp dụng nếu `[1, 99]` và $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$; nếu sai LCD hiện `ERR: R!=G+A!` trong 1,2 s và giữ giá trị cũ) và quay về `MODE_AUTOMATIC`.
    - `BUTTON_1` (`D7`): hủy thay đổi và quay về `MODE_AUTOMATIC`.
 
-- **Link video demo (nếu có):** `[https://...]`
+- **Link video demo (nếu có):** https://drive.google.com/drive/folders/122mFkETYdqEhC4mXmMMyDVVjOEYvZPH_?usp=sharing
 
 ---
 
