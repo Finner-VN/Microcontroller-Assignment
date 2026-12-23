@@ -2,8 +2,7 @@
  * fsm_manual.c
  *
  * Implements manual traffic light control with mandatory amber clearance,
- * emergency all-red stop (BUTTON_4), and 2 Hz amber warning blink (BUTTON_3)
- * using explicit switch-case transitions matching LAB_3 style.
+ * emergency all-red stop (BUTTON_4), and 2 Hz amber warning blink (BUTTON_3).
  * Hardware-independent: no HAL_* calls.
  */
 

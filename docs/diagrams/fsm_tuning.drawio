@@ -1,0 +1,80 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T11:42:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="co3009-fsm-tuning" name="FSM Tuning">
+    <mxGraphModel dx="1480" dy="680" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="520" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="init_dot" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#111827;strokeColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="20" y="42" width="28" height="28" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_entry" value="&lt;b&gt;TUNE_INIT&lt;/b&gt;&lt;br&gt;T1, T2: ĐỎ | nạp draft" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F3F4F6;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="1">
+          <mxGeometry x="76" y="20" width="220" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tune_cycle" value="TUNE_CYCLE (T1, T2: ĐỎ | [1, 99] s)" style="swimlane;whiteSpace=wrap;html=1;startSize=40;rounded=1;arcSize=3;fillColor=#E5E7EB;swimlaneFillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="40" y="150" width="960" height="340" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_red" value="&lt;b&gt;TUNE_RED&lt;/b&gt;&lt;hr&gt;BUTTON_3: +1 s&lt;br&gt;BUTTON_4: -1 s" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="tune_cycle">
+          <mxGeometry x="36" y="86" width="220" height="124" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_green" value="&lt;b&gt;TUNE_GREEN&lt;/b&gt;&lt;hr&gt;BUTTON_3: +1 s&lt;br&gt;BUTTON_4: -1 s" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="tune_cycle">
+          <mxGeometry x="370" y="86" width="220" height="124" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_amber" value="&lt;b&gt;TUNE_AMBER&lt;/b&gt;&lt;hr&gt;BUTTON_3: +1 s&lt;br&gt;BUTTON_4: -1 s" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="tune_cycle">
+          <mxGeometry x="704" y="86" width="220" height="124" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_r_g" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="tune_cycle" source="t_red" target="t_green">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g_a" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="tune_cycle" source="t_green" target="t_amber">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a_r" value="BUTTON_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F2937;strokeWidth=2.2;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="tune_cycle" source="t_amber" target="t_red">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="814" y="278" />
+              <mxPoint x="146" y="278" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="t_save" value="&lt;b&gt;Lưu &amp;amp; Về AUTO&lt;/b&gt;&lt;hr&gt;R == G + A → SAVED&lt;br&gt;Sai → ERR: R!=G+A!" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F3F4F6;strokeColor=#1F2937;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="150" width="250" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_cancel" value="&lt;b&gt;Hủy &amp;amp; Về AUTO&lt;/b&gt;&lt;hr&gt;Giữ nguyên time_*" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F8F9FA;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;fontColor=#111827;lineHeight=1.45;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="282" width="250" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_group" value="CHÚ THÍCH" style="swimlane;whiteSpace=wrap;html=1;startSize=30;rounded=1;arcSize=3;fillColor=#F3F4F6;swimlaneFillColor=#FFFFFF;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="392" width="250" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_text" value="&lt;b&gt;━━▶&lt;/b&gt; Đổi mục (BUTTON_2)&lt;br&gt;&lt;b&gt;▬▬▶&lt;/b&gt; Lưu (BUTTON_USER)&lt;br&gt;&lt;b&gt;╌╌▶&lt;/b&gt; Hủy (BUTTON_1)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;spacingLeft=12;fontFamily=Helvetica;fontSize=11.5;fontColor=#1F2937;lineHeight=1.55;" vertex="1" parent="legend_group">
+          <mxGeometry x="6" y="32" width="238" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_start" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#111827;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="init_dot" target="t_entry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_entry_cycle" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_entry" target="t_red">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_exit_save" value="BUTTON_USER" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#111827;strokeWidth=3;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.162;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tune_cycle" target="t_save">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_exit_cancel" value="BUTTON_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#111827;labelBackgroundColor=#FFFFFF;spacing=6;exitX=1;exitY=0.521;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tune_cycle" target="t_cancel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,7 +1,7 @@
 /*
  * traffic_light.c
  *
- * 2-lane GPIO driver with state caching (adapted from LAB_3 led_display.c),
+ * 2-lane GPIO driver with state caching,
  * dual-green safety guard, and non-blocking blink helpers using software_timer.
  */
 

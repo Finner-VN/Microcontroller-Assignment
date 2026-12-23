@@ -4,7 +4,7 @@
  * Implements the 4-phase automatic cycle (RED1_GREEN2 -> RED1_AMBER2 ->
  * GREEN1_RED2 -> AMBER1_RED2) driven by a single 1-second software timer
  * (SOFT_TIMER_AUTO_1S) so lamp changes and countdown counters stay strictly
- * synchronized. Explicit switch-case style matching LAB_3; no HAL_* calls.
+ * synchronized. Hardware-independent: no HAL_* calls.
  */
 
 #include "global.h"

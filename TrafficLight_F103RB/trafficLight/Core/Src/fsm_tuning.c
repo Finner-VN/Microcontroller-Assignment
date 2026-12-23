@@ -2,8 +2,7 @@
  * fsm_tuning.c
  *
  * Implements traffic light duration tuning (RED, GREEN, AMBER) using
- * explicit outermost switch-case transitions matching LAB_3 style.
- * Overrides the weak stubs in mode_manager.c.
+ * explicit outermost switch-case transitions.
  * Button mapping:
  *   - BUTTON_2: cycle target (TUNE_RED -> TUNE_GREEN -> TUNE_AMBER -> TUNE_RED)
  *   - BUTTON_3: increment duration (short or long press)
