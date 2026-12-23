@@ -83,9 +83,9 @@ Các thiết bị ngoại vi sử dụng gồm:
 - **Cảm biến nhiệt độ – độ ẩm DHT20** (địa chỉ 7-bit `0x38`) đọc theo cơ chế 2 pha không chặn qua **one-shot task** trên `I2C1` (`PB8` SCL / `PB9` SDA).
 - **Màn hình LCD 16×2 I2C (PCF8574)** tự dò địa chỉ trong dải `0x20–0x27` / `0x39–0x3F`, cập nhật tập trung mỗi 200 ms không dùng `HAL_Delay()`.
 
-| `[Chèn ảnh chụp hệ thống phần cứng hoàn chỉnh của nhóm]` |
-| :---: |
-| *Hình 1.1: Hệ thống phần cứng hoàn chỉnh* |
+![Hình 1.1: Hệ thống phần cứng hoàn chỉnh](images/HeThongDenGiaoThong.jpg)
+
+*Hình 1.1: Hệ thống phần cứng hoàn chỉnh*
 
 ### 1.2 Các chức năng của hệ thống
 
