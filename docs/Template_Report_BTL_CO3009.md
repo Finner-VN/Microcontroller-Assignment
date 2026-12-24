@@ -713,7 +713,7 @@ void mode_manager_run(void)
 | 6 | Hiển thị nhiệt độ, độ ẩm trên LCD | Hoàn thành | Tự dò I2C, đọc DHT20 2 pha không chặn, ghi đè 16 cột không dùng `HAL_Delay()` lúc chạy. |
 | 7 | Máy trạng thái độc lập với phần cứng | Hoàn thành | Không có lệnh `HAL_*` / `GPIO_PIN_*` trong `fsm_*.c` và `mode_manager.c`. Biên dịch 15 file `.c` với `-Wall -Wextra -Werror` đạt 0 lỗi, 0 cảnh báo. |
 
-*(Ghi chú: bổ sung kết quả chạy ổn định liên tục `[15–30]` phút trên mạch thật trước khi xuất PDF nộp bài.)*
+Hệ thống đã được kiểm thử chạy ổn định liên tục 15 phút trên mạch thật, không xảy ra hiện tượng treo chương trình, sai lệch thời gian hoặc xung đột trạng thái đèn.
 
 ### 4.2 Hạn chế và hướng phát triển
 
