@@ -83,9 +83,9 @@ Các thiết bị ngoại vi sử dụng gồm:
 - **Cảm biến nhiệt độ – độ ẩm DHT20** (địa chỉ 7-bit `0x38`) đọc theo cơ chế 2 pha không chặn qua **one-shot task** trên `I2C1` (`PB8` SCL / `PB9` SDA).
 - **Màn hình LCD 16×2 I2C (PCF8574)** tự dò địa chỉ trong dải `0x20–0x27` / `0x39–0x3F`, cập nhật tập trung mỗi 200 ms không dùng `HAL_Delay()`.
 
-| `[Chèn ảnh chụp hệ thống phần cứng hoàn chỉnh của nhóm]` |
-| :---: |
-| *Hình 1.1: Hệ thống phần cứng hoàn chỉnh* |
+![Hình 1.1: Hệ thống phần cứng hoàn chỉnh](images/HeThongDenGiaoThong.jpg)
+
+*Hình 1.1: Hệ thống phần cứng hoàn chỉnh*
 
 ### 1.2 Các chức năng của hệ thống
 
@@ -802,7 +802,7 @@ Microcontroller-Assignment/
    - `BUTTON_USER` (`PC13`): xác nhận lưu (chỉ áp dụng nếu `[1, 99]` và $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$; nếu sai LCD hiện `ERR: R!=G+A!` trong 1,2 s và giữ giá trị cũ) và quay về `MODE_AUTOMATIC`.
    - `BUTTON_1` (`D7`): hủy thay đổi và quay về `MODE_AUTOMATIC`.
 
-- **Link video demo (nếu có):** `[https://...]`
+- **Link video demo (nếu có):** https://drive.google.com/drive/folders/122mFkETYdqEhC4mXmMMyDVVjOEYvZPH_?usp=sharing
 
 ---
 
