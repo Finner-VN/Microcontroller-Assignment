@@ -414,7 +414,7 @@ Module `traffic_light` (`Core/Inc/traffic_light.h`, `Core/Src/traffic_light.c`) 
 
 - **Tái sử dụng kiểu dữ liệu chung:** Dùng trực tiếp `TrafficState_t` từ `global.h` (`LIGHT_OFF`, `LIGHT_RED`, `LIGHT_GREEN`, `LIGHT_AMBER`) và đồng bộ biến `lane1_state`, `lane2_state` cho `lcd_update()`.
 - **Bảng mã 2 chân đã kiểm chứng thực tế:** Ánh xạ qua 8 macro `TRAFFIC_CODE_*` trong `traffic_light.h` (`00` = `LIGHT_OFF`, `01` = `LIGHT_AMBER`, `10` = `LIGHT_GREEN`, `11` = `LIGHT_RED`).
-- **Cache trạng thái (tránh ghi GPIO dư thừa):** Duy trì `prev_lane_state[2]` khởi tạo bằng giá trị sentinel `0xFFU` (học theo mẫu `LAB_3`). Khi FSM gọi lại cùng một trạng thái đèn thì bỏ qua lệnh ghi GPIO; riêng `traffic_init()` reset cache và ép xuất `LIGHT_OFF` cho cả 2 tuyến.
+- **Cache trạng thái (tránh ghi GPIO dư thừa):** Duy trì `prev_lane_state[2]` khởi tạo bằng giá trị sentinel `0xFFU`. Khi FSM gọi lại cùng một trạng thái đèn thì bỏ qua lệnh ghi GPIO; riêng `traffic_init()` reset cache và ép xuất `LIGHT_OFF` cho cả 2 tuyến.
 - **Cơ chế bảo vệ an toàn hai tuyến không cùng `LIGHT_GREEN`:**
   - `traffic_set(lane, state)`: nếu yêu cầu bật `LIGHT_GREEN` trong khi tuyến đối diện đang `LIGHT_GREEN`, driver tự chuyển tuyến đối diện về `LIGHT_RED` trước.
   - `traffic_set_both(lane1, lane2)`: nếu cả hai cùng yêu cầu `LIGHT_GREEN`, driver fallback an toàn về `(LIGHT_RED, LIGHT_RED)`; nếu hoán đổi `LIGHT_GREEN` giữa 2 tuyến thì luôn ghi tuyến rời `LIGHT_GREEN` trước để không xuất hiện xung trùng Xanh thoáng qua.
@@ -496,16 +496,36 @@ Module `traffic_light` (`Core/Inc/traffic_light.h`, `Core/Src/traffic_light.c`) 
 
 ### 3.5 Hiện thực máy trạng thái
 
-Cả 4 file tầng ứng dụng (`fsm_automatic.c`, `fsm_manual.c`, `fsm_tuning.c`, `mode_manager.c`) đều tuân thủ cùng một phong cách **tường minh, `switch (state)` ở vòng ngoài cùng** (đồng bộ theo mẫu kiến trúc `LAB_3`):
+Tầng ứng dụng được tổ chức theo mô hình **máy trạng thái phân cấp (Hierarchical FSM)** gồm bộ điều phối chế độ `mode_manager.c` và 3 máy trạng thái con (`fsm_automatic.c`, `fsm_manual.c`, `fsm_tuning.c`). Mỗi máy trạng thái đóng gói biến trạng thái nội bộ bằng từ khóa `static`, hiện thực bằng cấu trúc `switch-case` tường minh và cung cấp giao diện thống nhất (`init`/`enter`/`run`/`exit`).
 
-- **Chứng minh độc lập phần cứng:** Kết quả rà soát mã nguồn xác nhận **0 lệnh `HAL_GPIO_*`, `HAL_I2C_*`, `HAL_Delay()` hay truy cập thanh ghi** trong cả 4 file FSM và Mode Manager. Mọi thao tác đèn, nút nhấn, timer đều đi qua API ở mục 3.3; `lcd_update()` tự đọc state từ `global.h`.
-- **Gọi trực tiếp hook `fsm_tuning`:** `mode_manager_run()` gọi trực tiếp `fsm_tuning_enter()`, `fsm_tuning_run()`, `fsm_tuning_exit()` khai báo trong `fsm_tuning.h` (đã bỏ các hàm `__attribute__((weak))` tạm sau khi tích hợp xong).
-- **Quy ước đặt tên:**
-  - Tên file: chữ thường nối bằng gạch dưới (`fsm_automatic.c`, `traffic_light.h`, `software_timer.c`).
-  - Tên hàm: `<module>_<hành_động>()` (`traffic_set_both()`, `fsm_manual_run()`, `dht20_task_trigger()`).
-  - Kiểu dữ liệu `enum`/`struct`: PascalCase kèm hậu tố `_t` (`SystemMode_t`, `TrafficState_t`, `AutoState_t`, `ManualState_t`, `TuningState_t`).
-  - Hằng số / macro / enum value: chữ IN HOA (`MODE_AUTOMATIC`, `AUTO_RED1_GREEN2`, `TUNING_MAX_SEC`).
-  - Quy tắc `#include`: các header `fsm_*.h` không include `global.h` để tránh phụ thuộc vòng tròn; file `.c` luôn `#include "global.h"` trước `"fsm_*.h"`.
+#### 3.5.1 Tính độc lập với phần cứng
+
+Toàn bộ 4 module tầng ứng dụng không truy xuất trực tiếp thanh ghi hay gọi bất kỳ hàm STM32 HAL nào. Mọi thao tác điều khiển đèn, đọc nút nhấn và định thời đều đi qua giao diện của các driver ở mục 3.3; việc cập nhật LCD được tách riêng vào task `lcd_update()` đọc dữ liệu dùng chung từ `global.h`:
+
+| File mã nguồn | API driver sử dụng |
+| :--- | :--- |
+| `mode_manager.c` | `isButtonPressed()`, `software_timer_*()` |
+| `fsm_automatic.c` | `traffic_set_both()`, `isButtonPressed()`, `software_timer_*()` |
+| `fsm_manual.c` | `traffic_set_both()`, `traffic_all_red()`, `traffic_blink_*()`, `isButtonPressed()`, `software_timer_*()` |
+| `fsm_tuning.c` | `traffic_all_red()`, `isButtonPressed()`, `isButtonLongPressed()`, `software_timer_reset()` |
+
+#### 3.5.2 Quy ước đặt tên và tổ chức mã nguồn
+
+| Thành phần | Quy ước | Ví dụ |
+| :--- | :--- | :--- |
+| Tên file | Chữ thường, phân cách bằng gạch dưới (`snake_case`) | `fsm_automatic.c`, `traffic_light.h` |
+| Tên hàm | `<module>_<hành_động>()` | `traffic_set_both()`, `fsm_manual_run()` |
+| Kiểu `enum` / `struct` | `PascalCase` kèm hậu tố `_t` | `SystemMode_t`, `AutoState_t`, `TuningState_t` |
+| Biến cục bộ / toàn cục | Chữ thường, `snake_case` | `auto_state`, `counter_lane1`, `time_red` |
+| Hằng số / macro / giá trị `enum` | Chữ IN HOA (`UPPER_SNAKE_CASE`) | `MODE_AUTOMATIC`, `AUTO_RED1_GREEN2`, `TUNING_MAX_SEC` |
+| Thứ tự `#include` | Các header `fsm_*.h` không include `global.h` để tránh phụ thuộc vòng tròn; file `.c` luôn `#include "global.h"` trước `"fsm_*.h"` | `#include "global.h"` rồi `#include "fsm_manual.h"` |
+
+#### 3.5.3 Hiện thực tiêu biểu các module FSM
+
+- **`mode_manager.c`:** Điều phối chuyển đổi giữa `MODE_AUTOMATIC`, `MODE_MANUAL` và `MODE_TUNING` thông qua `switch (system_mode)`. Trước khi gọi hàm khởi tạo/chạy của chế độ đích, bộ điều phối đảm bảo reset các `software_timer` liên quan và gọi hàm dọn dẹp `exit()` của chế độ cũ.
+- **`fsm_automatic.c`:** Quản lý 4 pha luân phiên đồng bộ bằng duy nhất timer `SOFT_TIMER_AUTO_1S` (1000 ms), tự động xả cờ nút `BUTTON_2/3/4` không dùng để tránh sự kiện tồn đọng lọt sang chế độ khác.
+- **`fsm_manual.c`:** Ưu tiên xử lý sự kiện khẩn cấp `BUTTON_4` (`MAN_ALL_RED`) và `BUTTON_3` (`MAN_BLINK_AMBER`, 2 Hz) trước `switch (manual_state)`; bỏ qua `BUTTON_2` trong hai pha đệm Vàng để ngăn chuyển thẳng từ Xanh sang Đỏ không an toàn.
+- **`fsm_tuning.c`:** Sử dụng 3 biến nháp độc lập (`draft_red`, `draft_green`, `draft_amber`) trong suốt quá trình chỉnh; chỉ cập nhật vào `time_red/green/amber` trong `fsm_tuning_exit(1)` khi thỏa mãn biên `[1, 99]` và $T_{\text{Đỏ}} = T_{\text{Xanh}} + T_{\text{Vàng}}$.
 
 ```c
 /* Trích đoạn Core/Src/fsm_automatic.c – chuyển pha đồng bộ bằng SOFT_TIMER_AUTO_1S */
@@ -538,6 +558,148 @@ Cả 4 file tầng ứng dụng (`fsm_automatic.c`, `fsm_manual.c`, `fsm_tuning.
 		break;
 	// ... các pha AUTO_RED1_AMBER2, AUTO_GREEN1_RED2, AUTO_AMBER1_RED2 tương tự
 	}
+```
+
+```c
+/* Trích đoạn Core/Src/fsm_manual.c – ưu tiên an toàn và pha đệm Vàng bắt buộc */
+	/* Priority 1: Emergency all-red stop (BUTTON_4) from any manual state. */
+	if (btn4 != 0U) {
+		software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+		software_timer_reset(SOFT_TIMER_BLINK);
+		traffic_all_red();
+		manual_state = MAN_ALL_RED;
+		return;
+	}
+
+	/* Priority 2: Toggle 2 Hz amber warning blink (BUTTON_3). */
+	if (btn3 != 0U) {
+		if (manual_state == MAN_BLINK_AMBER) {
+			software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+			software_timer_reset(SOFT_TIMER_BLINK);
+			traffic_all_red();
+			manual_state = MAN_ALL_RED;
+		} else {
+			software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+			traffic_blink_start(LIGHT_AMBER);
+			manual_state = MAN_BLINK_AMBER;
+		}
+		return;
+	}
+
+	switch (manual_state) {
+	case MAN_RED1_GREEN2:
+		if (btn2 != 0U) {
+			traffic_set_both(LIGHT_RED, LIGHT_AMBER);
+			software_timer_set(SOFT_TIMER_AUTO_PHASE, (uint32_t)time_amber * 1000U);
+			manual_state = MAN_RED1_AMBER2;
+		}
+		break;
+
+	case MAN_RED1_AMBER2:
+		/* Ignore BUTTON_2 during amber clearance buffer for safety. */
+		if (software_timer_is_expired(SOFT_TIMER_AUTO_PHASE) != 0U) {
+			traffic_set_both(LIGHT_GREEN, LIGHT_RED);
+			manual_state = MAN_GREEN1_RED2;
+		}
+		break;
+	// ... MAN_GREEN1_RED2, MAN_AMBER1_RED2, MAN_BLINK_AMBER, MAN_ALL_RED tương tự
+	}
+```
+
+```c
+/* Trích đoạn Core/Src/fsm_tuning.c – chỉnh giá trị nháp và kiểm tra ràng buộc khi lưu */
+	switch (tuning_state) {
+	case TUNE_RED:
+		if (btn_inc != 0U) {
+			draft_red = (draft_red < TUNING_MAX_SEC) ? (draft_red + 1U) : TUNING_MIN_SEC;
+			tuning_value = draft_red;
+			tuning_status = TUNING_STATUS_IDLE;
+		}
+		if (btn_dec != 0U) {
+			draft_red = (draft_red > TUNING_MIN_SEC) ? (draft_red - 1U) : TUNING_MAX_SEC;
+			tuning_value = draft_red;
+			tuning_status = TUNING_STATUS_IDLE;
+		}
+		if (btn2 != 0U) {
+			tuning_state = TUNE_GREEN;
+			tuning_target = LIGHT_GREEN;
+			tuning_value = draft_green;
+			tuning_status = TUNING_STATUS_IDLE;
+		}
+		break;
+	// ... TUNE_GREEN và TUNE_AMBER tương tự
+	}
+
+void fsm_tuning_exit(uint8_t confirm)
+{
+	software_timer_reset(SOFT_TIMER_BLINK);
+	if (confirm != 0U) {
+		if (fsm_tuning_is_valid(draft_red, draft_green, draft_amber) != 0U) {
+			time_red = draft_red;
+			time_green = draft_green;
+			time_amber = draft_amber;
+			tuning_status = TUNING_STATUS_SAVED;
+		} else {
+			tuning_status = TUNING_STATUS_INVALID;
+		}
+	} else {
+		tuning_status = TUNING_STATUS_IDLE;
+	}
+}
+```
+
+```c
+/* Trích đoạn Core/Src/mode_manager.c – điều phối chuyển chế độ an toàn */
+void mode_manager_run(void)
+{
+	uint8_t btn1 = isButtonPressed(BUTTON_1);
+
+	switch (system_mode) {
+	case MODE_AUTOMATIC:
+		if (btn1 != 0U) {
+			AutoState_t prev_auto = fsm_automatic_get_state();
+			software_timer_reset(SOFT_TIMER_AUTO_PHASE);
+			software_timer_reset(SOFT_TIMER_AUTO_1S);
+			software_timer_reset(SOFT_TIMER_BLINK);
+			system_mode = MODE_MANUAL;
+			fsm_manual_enter(prev_auto);
+			break;
+		}
+		fsm_automatic_run();
+		break;
+
+	case MODE_MANUAL:
+		if (btn1 != 0U) {
+			fsm_manual_exit();
+			system_mode = MODE_TUNING;
+			fsm_tuning_enter();
+			break;
+		}
+		// ... BUTTON_USER / timeout quay về MODE_AUTOMATIC
+		fsm_manual_run();
+		break;
+
+	case MODE_TUNING:
+		if (btn1 != 0U) {
+			fsm_tuning_exit(0U);
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
+			break;
+		}
+		if (isButtonPressed(BUTTON_USER) != 0U) {
+			fsm_tuning_exit(1U);
+			software_timer_reset(SOFT_TIMER_BLINK);
+			software_timer_reset(SOFT_TIMER_MODE_TIMEOUT);
+			system_mode = MODE_AUTOMATIC;
+			fsm_automatic_init();
+			break;
+		}
+		fsm_tuning_run();
+		break;
+	}
+}
 ```
 
 ---
@@ -577,7 +739,7 @@ Cả 4 file tầng ứng dụng (`fsm_automatic.c`, `fsm_manual.c`, `fsm_tuning.
 | Thành viên | Phần việc chính đã thực hiện | Đóng góp |
 | :--- | :--- | :---: |
 | **Nguyễn Thanh Duy** *(Người 1)* | Cấu hình `.ioc` (`TIM2` 10 ms / 64 MHz + NVIC `TIM2_IRQn`), `scheduler` $O(1)$, `software_timer`, `traffic_light`, `fsm_automatic` (`SOFT_TIMER_AUTO_1S`), `fsm_manual`, `mode_manager`, tích hợp toàn bộ vào `main.c`/`global.h`, bỏ `HAL_Delay(2)` khỏi `lcd_update()`, vẽ sơ đồ khối & 4 sơ đồ FSM Draw.io, tổng hợp báo cáo & README. | `[..]%` |
-| **Nguyễn Cao Bình** *(Người 2)* | Driver `button` (debounce 3 mẫu, nhấn đơn/giữ), `dht20` (đọc 2 pha non-blocking + kiểm tra hiện diện I2C), `lcd` (PCF8574, tự dò địa chỉ, `lcd_update()` + cảnh báo `ERR: R!=G+A!`), `fsm_tuning` (chuẩn hóa `LAB_3` style, kiểm tra `[1, 99]` & `R = G + A`), xác nhận bảng mã màu đèn thực tế trên mạch. | `[..]%` |
+| **Nguyễn Cao Bình** *(Người 2)* | Driver `button` (debounce 3 mẫu, nhấn đơn/giữ), `dht20` (đọc 2 pha non-blocking + kiểm tra hiện diện I2C), `lcd` (PCF8574, tự dò địa chỉ, `lcd_update()` + cảnh báo `ERR: R!=G+A!`), `fsm_tuning` (kiểm tra `[1, 99]` & `R = G + A`), xác nhận bảng mã màu đèn thực tế trên mạch. | `[..]%` |
 
 ---
 
